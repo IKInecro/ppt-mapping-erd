@@ -383,6 +383,26 @@
         '<p class="keyline" data-step="3">Alamat tidak disimpan sebagai satu kolom. Ia dipecah jadi jalan, kota, kode_pos. Foreign key menyusul setelah semua tabel punya primary key.</p>'
     },
     {
+      id: "intro-c",
+      layout: "intro",
+      accent: "pink",
+      kode: "C",
+      title: "Apa itu Atribut?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Atribut",
+        def: "Atribut adalah sifat atau data yang dimiliki entitas; jenisnya menentukan jadi berapa kolom.",
+        poin: [
+          "<b>Empat jenis.</b> Sederhana, komposit, multivalue, dan turunan.",
+          "<b>Komposit &amp; multivalue diperlakukan khusus.</b> Komposit dipecah; multivalue pindah tabel.",
+          "<b>Nama atribut jadi nama kolom.</b> Nama di ERD dipakai apa adanya di tabel.",
+        ],
+        nyata: ["Data tiap mahasiswa", "NIM, nama, tanggal lahir, alamat"],
+        db: ["Kolom di tabel", "nim · nama · tanggal_lahir · jalan…"],
+      }),
+    },
+    {
       id: "c-atribut",
       layout: "grid4",
       accent: "pink",
@@ -458,6 +478,26 @@
         "</div>"
     },
     {
+      id: "intro-d",
+      layout: "intro",
+      accent: "green",
+      kode: "D",
+      title: "Apa itu Relasi?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Relasi",
+        def: "Relasi adalah hubungan bermakna antar entitas; kardinalitasnya (1:1, 1:N, N:M) menentukan di mana foreign key diletakkan.",
+        poin: [
+          "<b>Relasi bukan tabel baru</b> — kecuali N:M, yang butuh tabel jembatan.",
+          "<b>FK menunjuk PK.</b> Foreign key hanya sah jika primary key tujuan sudah ada.",
+          "<b>Karena itu urutan penting.</b> Tabel tujuan dulu, baru FK-nya.",
+        ],
+        nyata: ["Mahasiswa mengambil MK", "Satu mahasiswa, banyak mata kuliah"],
+        db: ["Tabel jembatan", "mengambil(nim FK, kode_mk FK)"],
+      }),
+    },
+    {
       id: "d-relasi",
       layout: "split",
       accent: "yellow",
@@ -526,6 +566,26 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Aturan cepat: FK selalu di sisi banyak. N:M selalu butuh tabel baru. Atribut relasi ikut tabel jembatan.</p>'
+    },
+    {
+      id: "intro-e",
+      layout: "intro",
+      accent: "green",
+      kode: "E",
+      title: "Apa itu Weak Entity?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Weak Entity",
+        def: "Weak entity adalah entitas yang tidak punya atribut kunci unik sendiri, sehingga identitasnya berasal dari entitas pemilik.",
+        poin: [
+          "<b>Contoh: Nilai.</b> Tanpa pemiliknya, satu baris nilai tidak bisa dibedakan.",
+          "<b>PK gabungan.</b> Kunci pemilik + kunci parsial jadi primary key bersama.",
+          "<b>Garis ganda di ERD.</b> Persegi ganda = weak entity, elips putus-putus = kunci parsial.",
+        ],
+        nyata: ["Nilai ujian", "Budi dapat 85 di Basis Data"],
+        db: ["PK gabungan", "nilai(nim, kode_mk, skor)"],
+      }),
     },
     {
       id: "e-weak",

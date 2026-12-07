@@ -546,17 +546,20 @@ async function checkTipContent(page) {
 
 // Task 4-5: >= 17; Task 6 mengembalikan ke 22 dan loop penuh.
 const INTRO_SLIDES = [
-  [3, "Apa itu Mapping ERD?"],
-  [6, "Apa itu Entitas?"],
+  ["intro-a", "Apa itu Mapping ERD?"],
+  ["intro-b", "Apa itu Entitas?"],
+  ["intro-c", "Apa itu Atribut?"],
+  ["intro-d", "Apa itu Relasi?"],
+  ["intro-e", "Apa itu Weak Entity?"],
 ];
-const INTRO_TOTAL = 17;
+const INTRO_TOTAL = 20;
 
 async function checkIntro(page) {
   assert.equal(await page.evaluate(() => SLIDES.length), INTRO_TOTAL, "jumlah slide");
-  for (const [i, judul] of INTRO_SLIDES) {
-    await page.goto(url + "#/" + i);
-    assert.equal(await page.evaluate(() => SLIDES[DECK.index].layout), "intro", `slide ${i} intro`);
-    assert.ok((await page.textContent("#slide .intro-q")).includes(judul), `slide ${i} judul`);
+  for (const [id, judul] of INTRO_SLIDES) {
+    await page.goto(url + "#/" + (await goId(page, id)));
+    assert.equal(await page.evaluate(() => SLIDES[DECK.index].layout), "intro", `${id} intro`);
+    assert.ok((await page.textContent("#slide .intro-q")).includes(judul), `${id} judul`);
     assert.equal(await page.locator(".intro-def").count(), 1);
     assert.ok((await page.locator(".intro-points li").count()) >= 2);
     assert.equal(await page.evaluate(() => SLIDES[DECK.index].steps), 3);
