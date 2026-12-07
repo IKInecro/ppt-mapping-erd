@@ -604,10 +604,12 @@ body {
 }
 
 .diagram .hot:focus {
-  outline: none;
   fill: rgba(255, 77, 141, 0.3);
-  stroke: var(--pink);
-  stroke-width: 3;
+}
+
+.diagram .hot:focus-visible {
+  outline: 3px dashed var(--pink);
+  outline-offset: 2px;
 }
 
 .demo-cap {
@@ -1802,12 +1804,9 @@ body {
 #slide[data-layout="grid4"] {
   display: flex;
   flex-direction: column;
-}
-
-#slide[data-layout="grid4"] > * {
-  flex: none;
-}
-
-#slide[data-layout="grid4"] {
   justify-content: center;
+}
+
+#slide[data-layout="grid4"] > .keyline {
+  flex: none;
 }

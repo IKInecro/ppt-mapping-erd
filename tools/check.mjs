@@ -372,6 +372,42 @@ async function checkControls(page) {
   assert.deepEqual(errors, [], "tidak ada pageerror saat storage diblokir");
 }
 
+async function checkReviewFixes(page) {
+  await page.goto(url + "#/3");
+  for (let i = 0; i < 3; i++) await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => DECK.step), 3);
+  await page.evaluate(() => {
+    location.hash = "#/03";
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => DECK.step), 0, "hash yang sama beda format mereset step");
+  assert.equal(await page.evaluate(() => location.hash), "#/3", "hash dinormalkan");
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => DECK.step), 1, "navigasi tetap jalan setelah hash berubah");
+
+  await page.goto(url + "#/10");
+  await press(page, "ArrowRight");
+  assert.equal(await page.locator('.toggle-btn[data-toggle="wrong"]').getAttribute("aria-pressed"), "false", "toggle awal netral");
+  assert.equal(await page.locator('.toggle-btn[data-toggle="right"]').getAttribute("aria-pressed"), "false", "toggle awal netral 2");
+
+  await page.locator("#btnSfx").focus();
+  await page.keyboard.press("Shift+/");
+  assert.equal(await page.locator("#help").evaluate((el) => el.hasAttribute("hidden")), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "btnHelpClose", "fokus masuk dialog");
+  await press(page, "Shift+Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "btnHelpClose", "Tab terkurung di dialog");
+  await press(page, "s");
+  assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "true", "S tetap jalan saat bantuan terbuka");
+  await press(page, "Escape");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "btnSfx", "fokus kembali ke pemicu");
+
+  await page.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.resolve();
+  });
+  await page.keyboard.press("f");
+  assert.equal(await page.evaluate(() => location.hash), "#/10", "F tidak pindah slide saat bantuan tertutup");
+}
+
 async function checkAllSlides(page) {
   const total = await page.evaluate(() => SLIDES.length);
   for (let i = 1; i <= total; i++) {
@@ -438,6 +474,7 @@ try {
       await checkPointEF(page);
       await checkPointG(page);
       await checkControls(page);
+      await checkReviewFixes(page);
     }
     await checkAllSlides(page);
     await page.close();

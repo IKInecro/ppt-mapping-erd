@@ -426,7 +426,7 @@
         '<div class="split d-demo">' +
           '<div class="col">' +
             '<div class="toggle-row" data-step="1">' +
-              '<button type="button" class="toggle-btn is-wrong" data-toggle="wrong" aria-pressed="true">SALAH</button>' +
+              '<button type="button" class="toggle-btn is-wrong" data-toggle="wrong" aria-pressed="false">SALAH</button>' +
               '<button type="button" class="toggle-btn is-right" data-toggle="right" aria-pressed="false">BENAR</button>' +
             "</div>" +
             '<div class="toggle-panels" data-step="2">' +
@@ -498,7 +498,7 @@
         '<div class="split d-demo f-demo">' +
           '<div class="col">' +
             '<div class="toggle-row" data-step="1">' +
-              '<button type="button" class="toggle-btn is-wrong" data-toggle="sebelum" aria-pressed="true">SEBELUM</button>' +
+              '<button type="button" class="toggle-btn is-wrong" data-toggle="sebelum" aria-pressed="false">SEBELUM</button>' +
               '<button type="button" class="toggle-btn is-right" data-toggle="sesudah" aria-pressed="false">SESUDAH</button>' +
             "</div>" +
             '<div class="toggle-panels f-panels" data-step="2">' +

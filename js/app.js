@@ -79,18 +79,23 @@
     }
   }
 
+  var helpReturnTo = null;
+
   function openHelp() {
     if (!help.hidden) return;
+    helpReturnTo = document.activeElement;
     help.hidden = false;
     play("open");
-    if (helpClose) helpClose.focus();
+    helpClose.focus();
   }
 
   function closeHelp() {
     if (help.hidden) return;
     help.hidden = true;
     play("back");
-    if (btnHelp) btnHelp.focus();
+    if (helpReturnTo && helpReturnTo !== document.body) helpReturnTo.focus();
+    else btnHelp.focus();
+    helpReturnTo = null;
   }
 
   function fit() {
@@ -120,6 +125,7 @@
   }
 
   var booted = false;
+  var selfHash = "";
 
   function render(i) {
     i = Math.max(0, Math.min(total - 1, i));
@@ -154,7 +160,10 @@
     applyStep();
 
     var hash = "#/" + (i + 1);
-    if (location.hash !== hash) location.hash = hash;
+    if (location.hash !== hash) {
+      selfHash = hash;
+      location.hash = hash;
+    }
 
     if (booted && changed) play("page");
     booted = true;
@@ -191,8 +200,9 @@
 
   window.addEventListener("resize", fit);
   window.addEventListener("hashchange", function () {
-    var i = hashIndex();
-    if (i !== DECK.index) render(i);
+    if (location.hash === selfHash) return;
+    selfHash = "";
+    render(hashIndex());
   });
 
   function showInfo(el) {
@@ -229,6 +239,20 @@
   help.addEventListener("click", function (e) {
     if (e.target === help) closeHelp();
   });
+  help.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var focusable = help.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
   document.addEventListener("keydown", function (e) {
     var key = e.key;
@@ -245,8 +269,6 @@
       openHelp();
       return;
     }
-    if (!help.hidden) return;
-
     if ((key === "s" || key === "S") && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       toggleSfx();
