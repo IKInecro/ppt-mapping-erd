@@ -109,6 +109,35 @@
     </g>
   </svg>`;
 
+
+  var WEAK_CHEN = `
+  <svg viewBox="0 0 340 258" role="img" aria-labelledby="erdE-title">
+    <title id="erdE-title">Weak entity Nilai di dalam relasi Mengambil, dengan garis ganda dan kunci parsial</title>
+    <g stroke="#111" stroke-width="3" fill="#fff">
+      <rect x="8" y="52" width="92" height="40"/>
+      <rect x="240" y="52" width="92" height="40"/>
+      <polygon points="170,46 212,72 170,98 128,72"/>
+      <rect x="132" y="146" width="76" height="40"/>
+      <rect class="weak-double" x="138" y="152" width="64" height="28" fill="none"/>
+      <ellipse class="weak-double" cx="170" cy="226" rx="28" ry="12" fill="none" stroke-dasharray="6 5"/>
+    </g>
+    <g stroke="#111" stroke-width="3" fill="none">
+      <path d="M100 72 L128 72"/>
+      <path d="M212 72 L240 72"/>
+      <path class="weak-double" d="M165 98 L165 146"/>
+      <path d="M170 98 L170 146"/>
+      <path d="M170 192 L170 210"/>
+    </g>
+    <text x="170" y="176" font-family="'JetBrains Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">NILAI</text>
+    <g font-family="'JetBrains Mono',monospace" font-size="10" fill="#111" text-anchor="middle">
+      <text x="54" y="77">MAHASISWA</text>
+      <text x="286" y="77">MATA_KULIAH</text>
+      <text x="170" y="76" font-size="8" font-weight="700">MENGAMBIL</text>
+      <text x="170" y="246" font-size="9">kunci parsial</text>
+    </g>
+    <text x="188" y="126" font-family="'JetBrains Mono',monospace" font-size="9" fill="#555">identifying</text>
+  </svg>`;
+
   var SCHEMA_A =
     "mahasiswa  (nim PK, nama, tanggal_lahir,\n" +
     "            jalan, kota, kode_pos)\n" +
@@ -426,6 +455,81 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Aturan cepat: FK selalu di sisi banyak. N:M selalu butuh tabel baru. Atribut relasi ikut tabel jembatan.</p>'
+    },
+    {
+      id: "e-weak",
+      layout: "split",
+      accent: "blue",
+      kode: "E",
+      title: "Weak Entity",
+      lead: "Entitas yang tidak punya identitas sendiri",
+      steps: 3,
+      body:
+        '<div class="split e-split">' +
+          '<div class="weak-diagram" data-step="1">' +
+            WEAK_CHEN +
+            '<p class="diagram-cap">Garis ganda = weak entity. Elips putus-putus = kunci parsial.</p>' +
+          "</div>" +
+          '<div class="col e-aside" data-step="2">' +
+            '<ul class="weak-list">' +
+              '<li><b>Tanpa PK mandiri</b><span>Nilai tidak punya kolom yang unik sendirian.</span></li>' +
+              '<li><b>Kunci parsial</b><span>Unik hanya di dalam satu pemilik, bukan global.</span></li>' +
+              '<li><b>Identifying relation</b><span>Relasi ke entitas kuat yang memberi identitas.</span></li>' +
+              '<li><b>PK gabungan</b><span>Kunci entitas kuat + kunci parsial.</span></li>' +
+            "</ul>" +
+            '<div class="terminal">' +
+              '<div class="terminal-bar"><i></i>HASIL MAPPING</div>' +
+              "<pre>nilai (\n  nim     FK → mahasiswa.nim,\n  kode_mk FK → mata_kuliah.kode_mk,\n  PK (nim, kode_mk)\n)</pre>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">PK-nya gabungan <b>(nim, kode_mk)</b>. Tanpa dua kunci itu, satu baris nilai tidak bisa dibedakan dari yang lain.</p>'
+    },
+    {
+      id: "f-multivalue",
+      layout: "demo",
+      accent: "orange",
+      kode: "F",
+      title: "Multivalue",
+      lead: "Satu sel, dua nilai? Pisahkan tabelnya.",
+      steps: 3,
+      body:
+        '<div class="split d-demo f-demo">' +
+          '<div class="col">' +
+            '<div class="toggle-row" data-step="1">' +
+              '<button type="button" class="toggle-btn is-wrong" data-toggle="sebelum" aria-pressed="true">SEBELUM</button>' +
+              '<button type="button" class="toggle-btn is-right" data-toggle="sesudah" aria-pressed="false">SESUDAH</button>' +
+            "</div>" +
+            '<div class="toggle-panels f-panels" data-step="2">' +
+              '<div class="toggle-panel" data-toggle-panel="sebelum">' +
+                '<p class="tp-label">Satu kolom, banyak nilai</p>' +
+                '<table class="mini-table"><tr><th>nim</th><th>telepon</th></tr>' +
+                  '<tr><td>0014</td><td class="bad-cell">0812…, 0813…</td></tr>' +
+                  '<tr><td>0024</td><td>0857…</td></tr>' +
+                "</table>" +
+                '<p class="callout bad">Melanggar 1NF: satu sel isi dua nomor.</p>' +
+              "</div>" +
+              '<div class="toggle-panel" data-toggle-panel="sesudah" hidden>' +
+                '<p class="tp-label">Tabel telepon terpisah</p>' +
+                '<table class="mini-table"><tr><th>nim</th><th>nomor</th></tr>' +
+                  '<tr><td>0014</td><td>0812…</td></tr>' +
+                  '<tr><td>0014</td><td>0813…</td></tr>' +
+                  '<tr><td>0024</td><td>0857…</td></tr>' +
+                "</table>" +
+                '<p class="callout good">Atomic, lolos 1NF. Satu baris satu nomor.</p>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="col" data-step="3">' +
+            '<p class="col-label">Skema hasil</p>' +
+            '<div class="terminal">' +
+              '<div class="terminal-bar"><i></i>TABEL BARU + FK</div>' +
+              "<pre>telepon (\n  nim   FK → mahasiswa.nim,\n  nomor VARCHAR(16),\n  PK (nim, nomor)\n)</pre>" +
+            "</div>" +
+            '<p class="note">Tiap nomor jadi satu baris. Menambah nomor berarti menambah baris — bukan mengedit satu sel.</p>' +
+          "</div>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">Atribut multivalue tidak muat di satu kolom. Ia pindah ke tabel sendiri dengan FK balik ke pemiliknya.</p>'
     }
   ];
 })();

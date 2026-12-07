@@ -263,6 +263,37 @@ async function checkPointD(page) {
   await assertSlideFits(page);
 }
 
+async function checkPointEF(page) {
+  assert.ok((await page.evaluate(() => SLIDES.length)) >= 12, "slide E-F tersedia");
+
+  await page.goto(url + "#/11");
+  const e = await page.textContent("#slide");
+  assert.ok(e.includes("Tanpa PK mandiri"), "slide E menyebut tanpa PK mandiri");
+  assert.ok(e.includes("(nim, kode_mk)"), "slide E memuat PK gabungan");
+  assert.equal(await page.locator(".weak-diagram svg").count(), 1, "diagram weak entity");
+  assert.equal(await page.locator(".weak-diagram .weak-double").count() >= 2, true, "garis ganda");
+  assert.equal(await page.evaluate(() => SLIDES[10].steps), 3);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/12");
+  assert.equal(await page.evaluate(() => SLIDES[11].steps), 3);
+  await press(page, "ArrowRight");
+  await press(page, "ArrowRight");
+  const before = page.locator('[data-toggle-panel="sebelum"]');
+  const after = page.locator('[data-toggle-panel="sesudah"]');
+  const beforeText = await before.textContent();
+  assert.ok(beforeText.includes("0812") && beforeText.includes("0813"), "sel sebelum memuat dua nomor");
+  assert.equal(await page.locator(".bad-cell").count() >= 1, true, "sel nilai ganda ditandai");
+
+  await page.locator('.toggle-btn[data-toggle="sesudah"]').click();
+  assert.equal(await before.evaluate((el) => getComputedStyle(el).display), "none", "panel sebelum tersembunyi");
+  const afterText = await after.textContent();
+  assert.ok(afterText.includes("telepon") && afterText.includes("nomor"), "tabel telepon(nim, nomor) tampil");
+  assert.ok(afterText.includes("1NF"), "panel sesudah menyebut 1NF");
+  assert.equal(await page.locator('.toggle-btn[data-toggle="sesudah"]').getAttribute("aria-pressed"), "true");
+  await assertSlideFits(page);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -283,6 +314,7 @@ try {
       await checkPointB(page);
       await checkPointC(page);
       await checkPointD(page);
+      await checkPointEF(page);
     }
     await page.close();
   }

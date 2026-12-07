@@ -1169,3 +1169,93 @@ body {
 #slide[data-layout="demo"] > .split {
   flex: 1;
 }
+
+/* ---------------------------------------------------------------- konten E */
+.e-split {
+  align-items: center;
+}
+
+.weak-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.weak-diagram .weak-double {
+  stroke-width: 2;
+}
+
+.diagram-cap {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.weak-list li {
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+}
+
+.weak-list b {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 22px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.weak-list span {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- konten F */
+.f-panels {
+  min-height: 330px;
+}
+
+.bad-cell {
+  background: var(--pink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.callout {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.callout.bad {
+  background: var(--pink);
+  color: #fff;
+}
+
+.callout.good {
+  background: var(--green);
+  color: #06240f;
+}
+
+.f-demo .terminal pre {
+  font-size: 17px;
+}
