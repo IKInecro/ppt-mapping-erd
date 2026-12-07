@@ -451,6 +451,36 @@ async function checkAllSlides(page) {
   }
 }
 
+async function checkFontScale(page) {
+  await page.goto(url + "#/2");
+  await page.evaluate(() => localStorage.removeItem("ppt.fs"));
+  await page.evaluate(() => location.reload());
+  await page.waitForSelector("#btnFontUp");
+  assert.equal(await page.evaluate(() => DECK.fs), 1, "default 100%");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("stage")).getPropertyValue("--fs").trim()), "1");
+
+  await page.locator("#btnFontUp").click();
+  assert.equal(await page.evaluate(() => DECK.fs), 2);
+  assert.equal(await page.evaluate(() => localStorage.getItem("ppt.fs")), "2");
+  const size = await page.locator(".slide-title").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(Math.abs(size - 76 * 1.15) < 0.5, "font-size ikut skala");
+
+  for (let i = 0; i < 2; i++) await page.locator("#btnFontUp").click();
+  assert.equal(await page.evaluate(() => DECK.fs), 4, "mentok di tingkat atas");
+  assert.equal(await page.locator("#btnFontUp").isDisabled(), true, "tombol naik disabled di atas");
+
+  await page.keyboard.press("0");
+  assert.equal(await page.evaluate(() => DECK.fs), 1, "0 reset");
+  await page.keyboard.press("-");
+  assert.equal(await page.evaluate(() => DECK.fs), 0, "mentok di tingkat bawah");
+  assert.equal(await page.locator("#btnFontDown").isDisabled(), true, "tombol turun disabled di bawah");
+
+  await page.keyboard.press("+");
+  await page.reload();
+  await page.waitForSelector("#btnFontUp");
+  assert.equal(await page.evaluate(() => DECK.fs), 1, "status bertahan setelah reload");
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -475,6 +505,7 @@ try {
       await checkPointG(page);
       await checkControls(page);
       await checkReviewFixes(page);
+      await checkFontScale(page);
     }
     await checkAllSlides(page);
     await page.close();
