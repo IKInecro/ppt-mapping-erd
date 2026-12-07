@@ -225,7 +225,7 @@
         '<div class="split split-demo">' +
           '<div class="diagram" data-step="1">' +
             ERD_CHEN +
-            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik kotak atau elips buat lihat perannya.</p>' +
+
           "</div>" +
           '<div class="col demo-aside" data-step="2">' +
             '<p class="stat"><b>3</b><span>tabel hasil<br>dari satu diagram</span></p>' +
@@ -374,7 +374,7 @@
                 '<button class="hot tree-node" data-part="kode-pos" data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
               "</div>" +
             "</div>" +
-            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik komponen Alamat buat lihat hasilnya.</p>' +
+            '<p class="demo-hint">Klik komponen Alamat buat lihat hasilnya.</p>' +
           "</div>" +
           '<div class="col alamat-aside" data-step="2">' +
             '<p class="stat"><b>3</b><span>kolom hasil dari<br>satu atribut</span></p>' +

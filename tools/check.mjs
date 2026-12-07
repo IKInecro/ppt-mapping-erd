@@ -169,19 +169,15 @@ async function checkPointA(page) {
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), 1);
   assert.ok((await page.locator(".hot").count()) >= 14, "hotspot ERD lengkap");
-  const cap = page.locator("[data-demo-cap]");
-  const before = await cap.textContent();
   await page.locator('.hot[aria-label="Atribut Alamat"]').click();
-  const after = await cap.textContent();
-  assert.notEqual(after, before, "caption berubah setelah klik");
-  assert.ok(after.includes("komposit"), "caption Alamat menjelaskan komposit");
+  const after = await page.locator("#tip .tip-isi").textContent();
+  assert.ok(after.includes("komposit"), "tooltip Alamat menjelaskan komposit");
   await assertSlideFits(page);
 
   await page.locator('.hot[aria-label="Atribut Nama"]').focus();
-  const beforeKey = await cap.textContent();
   const hashBefore = await page.evaluate(() => location.hash);
   await press(page, " ");
-  assert.notEqual(await cap.textContent(), beforeKey, "Space mengaktifkan hotspot");
+  assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("Nama"), "Space mengaktifkan hotspot");
   assert.equal(await page.evaluate(() => location.hash), hashBefore, "Space tidak pindah slide");
 }
 
@@ -219,13 +215,9 @@ async function checkPointC(page) {
   assert.equal(await page.evaluate(() => SLIDES[7].steps), 2);
   await press(page, "ArrowRight");
   const node = page.locator('.hot[data-part="jalan"]');
-  const cap = page.locator("[data-demo-cap]");
-  const before = await cap.textContent();
   await node.click();
   assert.ok((await node.getAttribute("class")).includes("is-active"), "komponen Jalan aktif");
-  const after = await cap.textContent();
-  assert.notEqual(after, before);
-  assert.ok(after.includes("kolom jalan"), "caption Jalan menyebut kolom jalan");
+  assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("kolom jalan"), "tooltip Jalan menyebut kolom jalan");
   await assertSlideFits(page);
 }
 
@@ -481,6 +473,50 @@ async function checkFontScale(page) {
   assert.equal(await page.evaluate(() => DECK.fs), 1, "status bertahan setelah reload");
 }
 
+async function checkTip(page) {
+  await page.goto(url + "#/4");
+  await press(page, "ArrowRight");
+  const host = page.locator('.hot[aria-label="Atribut Alamat"]');
+  const tip = page.locator("#tip");
+  assert.equal(await tip.evaluate((el) => el.hidden), true, "tooltip mulai tertutup");
+
+  await host.click();
+  assert.equal(await tip.evaluate((el) => el.hidden), false, "klik membuka tooltip");
+  assert.equal(await host.getAttribute("aria-expanded"), "true");
+  assert.equal(await tip.locator(".tip-judul").textContent(), "Atribut Alamat");
+  assert.ok((await tip.locator(".tip-isi").textContent()).includes("komposit"));
+  const inside = await page.evaluate(() => {
+    const s = document.getElementById("stage").getBoundingClientRect();
+    const t = document.getElementById("tip").getBoundingClientRect();
+    const h = document.querySelector('.hot[aria-label="Atribut Alamat"]').getBoundingClientRect();
+    const overlap = !(t.right <= h.left || t.left >= h.right || t.bottom <= h.top || t.top >= h.bottom);
+    return { in: t.left >= s.left - 1 && t.right <= s.right + 1 && t.top >= s.top - 1 && t.bottom <= s.bottom + 1, overlap };
+  });
+  assert.equal(inside.in, true, "tooltip di dalam stage");
+  assert.equal(inside.overlap, false, "tooltip tidak menutupi pemicu");
+
+  const other = page.locator('.hot[aria-label="Entitas Mahasiswa"]');
+  await other.click();
+  assert.equal(await host.getAttribute("aria-expanded"), "false");
+  assert.equal(await other.getAttribute("aria-expanded"), "true");
+  assert.equal(await tip.locator(".tip-judul").textContent(), "Entitas Mahasiswa");
+
+  await press(page, "Escape");
+  assert.equal(await tip.evaluate((el) => el.hidden), true, "Esc menutup");
+  assert.equal(await other.getAttribute("aria-expanded"), "false");
+
+  await other.focus();
+  await press(page, " ");
+  assert.equal(await tip.evaluate((el) => el.hidden), false, "Space di pemicu membuka");
+  assert.equal(await page.evaluate(() => location.hash), "#/4", "Space tidak pindah slide");
+  await page.locator("#stage").click({ position: { x: 5, y: 5 } });
+  assert.equal(await tip.evaluate((el) => el.hidden), true, "klik luar menutup");
+
+  await other.click();
+  await press(page, "ArrowRight");
+  assert.equal(await tip.evaluate((el) => el.hidden), true, "pindah slide menutup");
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -506,6 +542,7 @@ try {
       await checkControls(page);
       await checkReviewFixes(page);
       await checkFontScale(page);
+      await checkTip(page);
     }
     await checkAllSlides(page);
     await page.close();

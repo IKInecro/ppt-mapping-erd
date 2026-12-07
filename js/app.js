@@ -14,6 +14,7 @@
   var btnFontDown = document.getElementById("btnFontDown");
   var btnFontUp = document.getElementById("btnFontUp");
   var fsVal = document.getElementById("fsVal");
+  var tipEl = document.getElementById("tip");
   var help = document.getElementById("help");
   var helpClose = document.getElementById("btnHelpClose");
   var slides = window.SLIDES;
@@ -55,7 +56,7 @@
     btnFontDown.setAttribute("aria-label", "Perkecil ukuran teks (sekarang " + Math.round(Number(FS[i]) * 100) + "%)");
     if (persist) storeSet("ppt.fs", String(i));
     DECK.fs = i;
-    if (typeof hideTip === "function") hideTip();
+    hideTip();
   }
 
   var SOUNDS = {
@@ -153,6 +154,7 @@
   var selfHash = "";
 
   function render(i) {
+    hideTip();
     i = Math.max(0, Math.min(total - 1, i));
     var slide = slides[i];
     var changed = DECK.index !== i;
@@ -201,6 +203,7 @@
   }
 
   function next() {
+    hideTip();
     var slide = slides[DECK.index];
     if (DECK.step < slide.steps) {
       DECK.step++;
@@ -212,6 +215,7 @@
   }
 
   function prev() {
+    hideTip();
     if (DECK.step > 0) {
       DECK.step--;
       applyStep();
@@ -223,21 +227,81 @@
     }
   }
 
-  var DECK = (window.DECK = { index: 0, step: 0, fs: fsIndex, go: go, next: next, prev: prev, setFont: setFont });
+  var DECK = (window.DECK = {
+    index: 0,
+    step: 0,
+    fs: fsIndex,
+    tipHost: null,
+    go: go,
+    next: next,
+    prev: prev,
+    setFont: setFont,
+    hideTip: hideTip,
+  });
 
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", function () {
+    fit();
+    if (DECK.tipHost) positionTip(DECK.tipHost);
+  });
   window.addEventListener("hashchange", function () {
     if (location.hash === selfHash) return;
     selfHash = "";
     render(hashIndex());
   });
 
-  function showInfo(el) {
-    var cap = slideEl.querySelector("[data-demo-cap]");
-    if (cap && el.dataset.info) cap.textContent = el.dataset.info;
-    var hot = slideEl.querySelectorAll(".hot");
-    for (var i = 0; i < hot.length; i++) hot[i].classList.remove("is-active");
-    el.classList.add("is-active");
+  var TIP_HOSTS = ".hot, .tip-host";
+  var TIP_MARGIN = 24;
+  var TIP_GAP = 14;
+
+  function tipOpen() {
+    return !tipEl.hidden;
+  }
+
+  function showTip(el) {
+    var body = el.dataset.info || "";
+    if (!body) return;
+    tipEl.querySelector(".tip-judul").textContent = el.getAttribute("aria-label") || "";
+    tipEl.querySelector(".tip-isi").textContent = body;
+    var hosts = slideEl.querySelectorAll(TIP_HOSTS);
+    for (var i = 0; i < hosts.length; i++) {
+      var on = hosts[i] === el;
+      hosts[i].setAttribute("aria-expanded", String(on));
+      hosts[i].classList.toggle("is-active", on);
+    }
+    tipEl.hidden = false;
+    positionTip(el);
+    DECK.tipHost = el;
+  }
+
+  function hideTip() {
+    if (tipOpen()) tipEl.hidden = true;
+    var hosts = slideEl.querySelectorAll(TIP_HOSTS);
+    for (var i = 0; i < hosts.length; i++) {
+      hosts[i].setAttribute("aria-expanded", "false");
+      hosts[i].classList.remove("is-active");
+    }
+    DECK.tipHost = null;
+  }
+
+  function positionTip(el) {
+    var s = stage.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    var tw = tipEl.offsetWidth;
+    var th = tipEl.offsetHeight;
+    var top = r.bottom - s.top + TIP_GAP;
+    var place = "bottom";
+    if (top + th > s.height - TIP_MARGIN) {
+      top = r.top - s.top - th - TIP_GAP;
+      place = "top";
+    }
+    top = Math.max(TIP_MARGIN, Math.min(top, s.height - th - TIP_MARGIN));
+    var left = r.left - s.left + r.width / 2 - tw / 2;
+    left = Math.max(TIP_MARGIN, Math.min(left, s.width - tw - TIP_MARGIN));
+    var arrowX = Math.max(16, Math.min(r.left - s.left + r.width / 2 - left, tw - 16));
+    tipEl.dataset.place = place;
+    tipEl.style.setProperty("--arrow-x", arrowX + "px");
+    tipEl.style.top = top + "px";
+    tipEl.style.left = left + "px";
   }
 
   function setToggle(btn) {
@@ -253,8 +317,9 @@
   }
 
   document.addEventListener("click", function (e) {
-    var hot = e.target.closest(".hot");
-    if (hot) showInfo(hot);
+    var host = e.target.closest(TIP_HOSTS);
+    if (host && slideEl.contains(host)) showTip(host);
+    else if (tipOpen() && !e.target.closest("#tip")) hideTip();
     var toggle = e.target.closest(".toggle-btn");
     if (toggle) setToggle(toggle);
   });
@@ -294,6 +359,9 @@
       if (!help.hidden) {
         e.preventDefault();
         closeHelp();
+      } else if (tipOpen()) {
+        e.preventDefault();
+        hideTip();
       }
       return;
     }
@@ -329,9 +397,9 @@
       return;
     }
 
-    if ((key === " " || key === "Enter") && e.target.closest(".hot")) {
+    if ((key === " " || key === "Enter") && e.target.closest(TIP_HOSTS)) {
       e.preventDefault();
-      showInfo(e.target.closest(".hot"));
+      showTip(e.target.closest(TIP_HOSTS));
       return;
     }
     if ((key === " " || key === "Enter") && e.target.closest(".toggle-btn")) {

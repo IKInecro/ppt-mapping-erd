@@ -613,15 +613,65 @@ body {
   outline-offset: 2px;
 }
 
-.demo-cap {
+.demo-hint {
   margin: 14px 0 0;
-  padding: 12px 16px;
-  border: 2px solid var(--ink);
-  background: var(--note-bg);
   font-family: var(--font-mono);
-  font-size: calc(15px * var(--fs));
+  font-size: calc(14px * var(--fs));
+  color: var(--muted);
+}
+
+.tip {
+  position: absolute;
+  z-index: 80;
+  max-width: 460px;
+  width: max-content;
+  padding: 14px 18px;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.tip[hidden] {
+  display: none;
+}
+
+.tip-judul {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: calc(13px * var(--fs));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tip-isi {
+  margin: 0;
+  font-size: calc(17px * var(--fs));
   line-height: 1.4;
-  min-height: 66px;
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  width: 14px;
+  height: 14px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.tip[data-place="bottom"]::after {
+  top: -10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.tip[data-place="top"]::after {
+  bottom: -10px;
+  border-left: 0;
+  border-top: 0;
 }
 
 .col-label {
@@ -1025,9 +1075,6 @@ body {
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.alamat-split .demo-cap {
-  margin-top: 18px;
-}
 
 /* ---------------------------------------------------------------- konten D */
 .d-rel {
