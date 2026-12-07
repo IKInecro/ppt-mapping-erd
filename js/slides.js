@@ -356,6 +356,76 @@
             '<p class="note">Yang disimpan bukan “Alamat” sebagai satu teks, tapi bagian-bagiannya. Query jadi presisi: <b>WHERE kota = &quot;Bandung&quot;</b>.</p>' +
           "</div>" +
         "</div>"
+    },
+    {
+      id: "d-relasi",
+      layout: "split",
+      accent: "yellow",
+      kode: "D",
+      title: "Relasi",
+      lead: "FK di sisi yang benar",
+      steps: 3,
+      body:
+        '<div class="d-rel">' +
+          '<div class="card-rows" data-step="1">' +
+            '<div class="card-row"><span class="rel-kode">1 : 1</span><div><strong>Satu ke satu</strong><span>FK di salah satu sisi + UNIQUE</span></div><em>dosen — ruang kantor</em></div>' +
+            '<div class="card-row"><span class="rel-kode">1 : N</span><div><strong>Satu ke banyak</strong><span>FK di tabel sisi banyak</span></div><em>dosen wali — mahasiswa</em></div>' +
+            '<div class="card-row"><span class="rel-kode">N : M</span><div><strong>Banyak ke banyak</strong><span>tabel baru, PK gabungan dua FK</span></div><em>mahasiswa — mata kuliah</em></div>' +
+          "</div>" +
+          '<table class="table-brutal" data-step="2">' +
+            "<caption>Tabel 2. Aturan konversi relasi</caption>" +
+            "<thead><tr><th>Relasi</th><th>Aturan</th><th>Contoh</th></tr></thead>" +
+            "<tbody>" +
+              "<tr><td>1 : 1</td><td>FK di satu sisi, diberi UNIQUE</td><td>dosen–ruang</td></tr>" +
+              "<tr><td>1 : N</td><td>FK di tabel sisi banyak</td><td>dosen wali–mahasiswa</td></tr>" +
+              "<tr><td>N : M</td><td>tabel baru: dua FK = PK gabungan</td><td>mahasiswa–MK</td></tr>" +
+            "</tbody>" +
+          "</table>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">N:M selalu butuh tabel baru. PK gabungannya yang mencegah pasangan data dobel.</p>'
+    },
+    {
+      id: "d-fk",
+      layout: "demo",
+      accent: "yellow",
+      kode: "D",
+      title: "Taruh FK di Mana?",
+      lead: "Contoh 1:N: satu dosen wali, banyak mahasiswa.",
+      steps: 3,
+      body:
+        '<div class="split d-demo">' +
+          '<div class="col">' +
+            '<div class="toggle-row" data-step="1">' +
+              '<button type="button" class="toggle-btn is-wrong" data-toggle="wrong" aria-pressed="true">SALAH</button>' +
+              '<button type="button" class="toggle-btn is-right" data-toggle="right" aria-pressed="false">BENAR</button>' +
+            "</div>" +
+            '<div class="toggle-panels" data-step="2">' +
+              '<div class="toggle-panel" data-toggle-panel="wrong">' +
+                '<p class="tp-label">FK di tabel dosen</p>' +
+                '<div class="terminal"><pre>dosen(nip PK, nama, nim FK)\n                    ^\nsatu kolom, satu nilai</pre></div>' +
+                '<p class="tp-why">Salah. Satu dosen membimbing banyak mahasiswa, sedangkan kolom <b>nim</b> cuma bisa menampung satu nilai.</p>' +
+                '<table class="mini-table"><tr><th>nip</th><th>nama</th><th>nim</th></tr><tr><td>D01</td><td>Elfina</td><td>2201</td></tr></table>' +
+                '<p class="mini-note">NIM 2202 tidak punya tempat di baris yang sama.</p>' +
+              "</div>" +
+              '<div class="toggle-panel" data-toggle-panel="right" hidden>' +
+                '<p class="tp-label">FK di tabel mahasiswa</p>' +
+                '<div class="terminal"><pre>mahasiswa(nim PK, nama, nip_wali FK)\n                       ^\nmenunjuk ke dosen.nip</pre></div>' +
+                '<p class="tp-why">Benar. FK ditaruh di sisi banyak: tiap mahasiswa menyimpan satu dosen wali. Dosen bisa punya banyak baris mahasiswa.</p>' +
+                '<table class="mini-table"><tr><th>nim</th><th>nama</th><th>nip_wali</th></tr><tr><td>2201</td><td>Rani</td><td>D01</td></tr><tr><td>2202</td><td>Bima</td><td>D01</td></tr></table>' +
+                '<p class="mini-note">Dua mahasiswa boleh menunjuk dosen yang sama.</p>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="col" data-step="3">' +
+            '<p class="col-label">Kalau N:M</p>' +
+            '<div class="terminal">' +
+              '<div class="terminal-bar"><i></i>N:M BUTUH TABEL JEMBATAN</div>' +
+              "<pre>mengambil (\n  nim     FK → mahasiswa.nim,\n  kode_mk FK → mata_kuliah.kode_mk,\n  nilai   DECIMAL(5,2),\n  PK (nim, kode_mk)\n)</pre>" +
+            "</div>" +
+            '<p class="note">Atribut relasi <b>nilai</b> ikut tabel jembatan — bukan di mahasiswa, bukan di mata_kuliah.</p>' +
+          "</div>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">Aturan cepat: FK selalu di sisi banyak. N:M selalu butuh tabel baru. Atribut relasi ikut tabel jembatan.</p>'
     }
   ];
 })();

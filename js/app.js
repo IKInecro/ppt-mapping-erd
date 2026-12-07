@@ -116,9 +116,23 @@
     el.classList.add("is-active");
   }
 
+  function setToggle(btn) {
+    var key = btn.dataset.toggle;
+    var buttons = slideEl.querySelectorAll(".toggle-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i] === btn ? "true" : "false");
+    }
+    var panels = slideEl.querySelectorAll("[data-toggle-panel]");
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].hidden = panels[j].dataset.togglePanel !== key;
+    }
+  }
+
   document.addEventListener("click", function (e) {
     var hot = e.target.closest(".hot");
     if (hot) showInfo(hot);
+    var toggle = e.target.closest(".toggle-btn");
+    if (toggle) setToggle(toggle);
   });
 
   document.addEventListener("keydown", function (e) {
@@ -126,6 +140,11 @@
     if ((key === " " || key === "Enter") && e.target.closest(".hot")) {
       e.preventDefault();
       showInfo(e.target.closest(".hot"));
+      return;
+    }
+    if ((key === " " || key === "Enter") && e.target.closest(".toggle-btn")) {
+      e.preventDefault();
+      setToggle(e.target.closest(".toggle-btn"));
       return;
     }
     if (key === "ArrowRight" || key === "PageDown" || key === " " || key === "Enter") {

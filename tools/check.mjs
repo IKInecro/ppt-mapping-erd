@@ -229,6 +229,40 @@ async function checkPointC(page) {
   await assertSlideFits(page);
 }
 
+async function checkPointD(page) {
+  assert.ok((await page.evaluate(() => SLIDES.length)) >= 10, "slide D tersedia");
+
+  await page.goto(url + "#/9");
+  const d9 = await page.textContent("#slide");
+  for (const k of ["1 : 1", "1 : N", "N : M"]) assert.ok(d9.includes(k), `memuat ${k}`);
+  assert.equal(await page.locator(".card-row").count(), 3, "tiga kartu kardinalitas");
+  assert.equal(await page.locator(".table-brutal tbody tr").count(), 3);
+  assert.equal(await page.evaluate(() => SLIDES[8].steps), 3);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/10");
+  assert.equal(await page.evaluate(() => SLIDES[9].steps), 3);
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => DECK.step), 1);
+  const wrong = page.locator('[data-toggle-panel="wrong"]');
+  const right = page.locator('[data-toggle-panel="right"]');
+
+  await page.locator('.toggle-btn[data-toggle="right"]').click();
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => DECK.step), 2);
+  assert.equal(await wrong.evaluate((el) => getComputedStyle(el).display), "none", "panel salah tersembunyi");
+  assert.notEqual(await right.evaluate((el) => getComputedStyle(el).display), "none", "panel benar tampil");
+  assert.equal(await page.locator('.toggle-btn[data-toggle="right"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator('.toggle-btn[data-toggle="wrong"]').getAttribute("aria-pressed"), "false");
+
+  const hashBefore = await page.evaluate(() => location.hash);
+  await page.locator('.toggle-btn[data-toggle="wrong"]').focus();
+  await press(page, " ");
+  assert.notEqual(await wrong.evaluate((el) => getComputedStyle(el).display), "none", "Space mengubah panel");
+  assert.equal(await page.evaluate(() => location.hash), hashBefore, "Space tidak pindah slide");
+  await assertSlideFits(page);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -248,6 +282,7 @@ try {
       await checkPointA(page);
       await checkPointB(page);
       await checkPointC(page);
+      await checkPointD(page);
     }
     await page.close();
   }
