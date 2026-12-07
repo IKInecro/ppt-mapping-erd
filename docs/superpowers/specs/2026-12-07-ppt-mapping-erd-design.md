@@ -62,8 +62,8 @@ boleh menambah/menghapus slide tanpa mengubah mesin.
 | 11 | split | **E — Weak entity**: diagram weak entity, ciri, PK gabungan | 3 |
 | 12 | demo | **F — Multivalue**: toggle satu kolom vs tabel `telepon`, catatan 1NF | 3 |
 | 13 | steps | **G — Sintesis**: 5 langkah urutan, reveal satu per satu | 5 |
-| 14 | terminal | **G — Skema akhir**: skema lengkap 3 tabel + contekan komponen→hasil | 2 |
-| 15 | closing | 3 aturan kunci, credit, tautan ke versi materi | 2 |
+| 14 | schema | **G — Skema akhir**: skema lengkap 3 tabel + contekan komponen→hasil | 2 |
+| 15 | closing | 3 aturan kunci, credit, tautan ke versi materi | 3 |
 
 Step = jumlah penekanan maju sebelum pindah slide. Slide tanpa step
 langsung pindah. Demo (hotspot/toggle) tidak dihitung step dan bisa dimainkan
