@@ -8,6 +8,7 @@
   var barFill = document.getElementById("barFill");
   var live = document.getElementById("live");
   var slides = window.SLIDES;
+  var total = slides.length;
 
   function play() {
     /* SFX menyusul di Task 11. */
@@ -20,24 +21,72 @@
     stage.style.top = (window.innerHeight - 1080 * scale) / 2 + "px";
   }
 
+  function hashIndex() {
+    var n = parseInt(location.hash.slice(2), 10);
+    if (isNaN(n) || n < 1) return 0;
+    if (n > total) return total - 1;
+    return n - 1;
+  }
+
   function render(i) {
+    i = Math.max(0, Math.min(total - 1, i));
     var slide = slides[i];
-    if (!slide) return;
+    DECK.index = i;
+    DECK.step = 0;
+
     slideEl.innerHTML =
       '<p class="kode">' + slide.kode + "</p>" +
       "<h1>" + slide.title + "</h1>" +
       "<p>" + slide.lead + "</p>" +
       slide.body;
     slideNo.textContent =
-      String(i + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
-    barFill.style.width = ((i + 1) / slides.length) * 100 + "%";
+      String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+    barFill.style.width = ((i + 1) / total) * 100 + "%";
     stage.style.setProperty("--accent", "var(--" + slide.accent + ")");
-    live.textContent = "Slide " + (i + 1) + " dari " + slides.length + ": " + slide.title;
+    document.body.dataset.slide = slide.id;
+    live.textContent = "Slide " + (i + 1) + " dari " + total + ": " + slide.title;
+
+    var hash = "#/" + (i + 1);
+    if (location.hash !== hash) location.hash = hash;
   }
 
-  window.DECK = { index: 0, step: 0, play: play };
+  function go(i) {
+    render(i);
+  }
+
+  function next() {
+    if (DECK.index < total - 1) render(DECK.index + 1);
+  }
+
+  function prev() {
+    if (DECK.index > 0) render(DECK.index - 1);
+  }
+
+  var DECK = (window.DECK = { index: 0, step: 0, go: go, next: next, prev: prev });
 
   window.addEventListener("resize", fit);
+  window.addEventListener("hashchange", function () {
+    var i = hashIndex();
+    if (i !== DECK.index) render(i);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var key = e.key;
+    if (key === "ArrowRight" || key === "PageDown" || key === " " || key === "Enter") {
+      e.preventDefault();
+      next();
+    } else if (key === "ArrowLeft" || key === "PageUp") {
+      e.preventDefault();
+      prev();
+    } else if (key === "Home") {
+      e.preventDefault();
+      render(0);
+    } else if (key === "End") {
+      e.preventDefault();
+      render(total - 1);
+    }
+  });
+
   fit();
-  render(0);
+  render(location.hash ? hashIndex() : 0);
 })();

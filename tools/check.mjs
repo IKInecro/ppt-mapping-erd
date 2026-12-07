@@ -37,6 +37,36 @@ async function assertNoOverflow(page, viewport) {
   );
 }
 
+async function checkNavigation(page) {
+  const total = await page.evaluate(() => SLIDES.length);
+  assert.equal(await page.evaluate(() => location.hash), "#/1");
+  assert.equal(await page.$eval("#barFill", (el) => el.style.width), (1 / total) * 100 + "%");
+
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => location.hash), "#/2");
+  assert.match(await page.textContent("#slideNo"), /^02\s*\/\s*\d+$/);
+  assert.equal(await page.$eval("#barFill", (el) => el.style.width), (2 / total) * 100 + "%");
+
+  await page.goto(url + "#/" + total);
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + total, "tetap di slide terakhir");
+  await press(page, "ArrowLeft");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + (total - 1));
+
+  await page.goto(url + "#/99");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + total, "hash tidak valid di-clamp");
+  assert.match(
+    await page.textContent("#slideNo"),
+    new RegExp("^" + String(total).padStart(2, "0") + "\\s*\\/\\s*" + String(total).padStart(2, "0") + "$")
+  );
+
+  await page.goto(url + "#/2");
+  await page.reload();
+  await page.waitForSelector("#stage");
+  assert.equal(await page.evaluate(() => location.hash), "#/2", "reload mempertahankan slide");
+  assert.match(await page.textContent("#slideNo"), /^02\s*\/\s*\d+$/);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -48,6 +78,7 @@ try {
     await openDeck(page);
     await assertNoOverflow(page, viewport);
     assert.match(await page.textContent("#slideNo"), /^01\s*\/\s*\d+$/);
+    if (viewport.width === 1920) await checkNavigation(page);
     await page.close();
   }
   console.log("ok 3 viewports");
