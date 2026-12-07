@@ -409,12 +409,55 @@ async function checkReviewFixes(page) {
 
 async function checkAllSlides(page) {
   const total = await page.evaluate(() => SLIDES.length);
-  for (let i = 1; i <= total; i++) {
-    await page.goto(url + "#/" + i);
+  const levels = await page.evaluate(() => DECK.fsLevels.length);
+  for (let fs = 0; fs < levels; fs++) {
+    for (let i = 1; i <= total; i++) {
+      await checkSlideAt(page, i, fs);
+    }
+    await checkTipsAt(page, fs);
+  }
+}
+
+/* Tooltip harus tetap di dalam stage dan tidak menutupi pemicu, di semua tingkat. */
+async function checkTipsAt(page, fs) {
+  const hostPages = ["a-demo", "c-alamat", "e-weak", "b-entitas", "c-atribut"];
+  for (const id of hostPages) {
+    await page.goto(url + "#/" + (await goId(page, id)) + "#fs");
+    await page.evaluate((f) => { DECK.setFont(f); DECK.step = SLIDES[DECK.index].steps; }, fs);
+    const n = await page.locator("#slide .hot, #slide .tip-host").count();
+    for (let k = 0; k < n; k++) {
+      const res = await page.evaluate((idx) => {
+        const el = document.querySelectorAll("#slide .hot, #slide .tip-host")[idx];
+        if (!el) return "missing";
+        el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        if (!DECK.tipHost) return "no-host";
+        const s = document.getElementById("stage").getBoundingClientRect();
+        const t = document.getElementById("tip").getBoundingClientRect();
+        const h = DECK.tipHost.getBoundingClientRect();
+        const inStage = t.left >= s.left - 1 && t.right <= s.right + 1 && t.top >= s.top - 1 && t.bottom <= s.bottom + 1;
+        const overlaps = !(t.right <= h.left || t.left >= h.right || t.bottom <= h.top || t.top >= h.bottom);
+        return inStage && !overlaps;
+      }, k);
+      assert.equal(res, true, `fs ${fs} ${id}: tooltip ${k} di dalam stage & tidak menutupi pemicu`);
+    }
+  }
+  await page.evaluate(() => DECK.hideTip());
+}
+
+async function checkSlideAt(page, i, fs) {
+  {
+    await page.goto(url + "#/" + i + "#fs");
+    await page.evaluate((f) => DECK.setFont(f), fs);
     await page.waitForSelector("#stage");
     const steps = await page.evaluate(() => SLIDES[DECK.index].steps);
     for (let s = 0; s < steps; s++) await page.keyboard.press("ArrowRight");
+    await page.waitForFunction((n) => DECK.step === n, steps);
     assert.equal(await page.locator(".step-dot").count(), steps, `jumlah titik slide ${i}`);
+    assert.equal(
+      await page.evaluate(() => getComputedStyle(document.getElementById("stage")).getPropertyValue("--fs").trim()),
+      await page.evaluate((f) => String(DECK.fsLevels[f]), fs),
+      `fs ${fs} slide ${i}: skala aktif`
+    );
 
     const result = await page.evaluate(() => {
       const stage = document.getElementById("stage");
@@ -423,7 +466,7 @@ async function checkAllSlides(page) {
       for (const el of stage.querySelectorAll("*")) {
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) continue;
-        if (r.right > sb.right + 1 || r.bottom > sb.bottom + 1 || r.left < sb.left - 1) {
+        if (r.right > sb.right + 0.5 || r.bottom > sb.bottom + 0.5 || r.left < sb.left - 0.5) {
           const cls = el.className;
           bad.push((typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName);
         }
@@ -440,13 +483,13 @@ async function checkAllSlides(page) {
       }
       return {
         bad: bad.slice(0, 6),
-        overflowStage: stage.scrollHeight > 1081 || stage.scrollWidth > 1921,
+        overflowStage: stage.scrollHeight - stage.clientHeight > 1 || stage.scrollWidth - stage.clientWidth > 1,
         textBad: textBad.slice(0, 6),
       };
     });
-    assert.deepEqual(result.bad, [], `slide ${i}: elemen keluar stage`);
-    assert.equal(result.overflowStage, false, `slide ${i}: stage tidak overflow`);
-    assert.deepEqual(result.textBad, [], `slide ${i}: teks tidak terpotong`);
+    assert.deepEqual(result.bad, [], `fs ${fs} slide ${i}: elemen keluar stage`);
+    assert.equal(result.overflowStage, false, `fs ${fs} slide ${i}: stage tidak overflow`);
+    assert.deepEqual(result.textBad, [], `fs ${fs} slide ${i}: teks tidak terpotong`);
   }
 }
 

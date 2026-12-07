@@ -489,6 +489,21 @@ body {
   font-size: calc(18px * var(--fs));
 }
 
+/* Slide A: chip memadat saat teks membesar supaya tetap satu layar di 150%. */
+#slide.a-split-scope .split .hook,
+.a-split .hook {
+  margin-bottom: min(28px, calc(28px / var(--fs)));
+}
+
+.a-split .chips {
+  gap: min(12px, calc(12px / var(--fs)));
+}
+
+.a-split .split .chip {
+  padding-top: min(16px, calc(16px / var(--fs)));
+  padding-bottom: min(16px, calc(16px / var(--fs)));
+}
+
 .chips {
   display: flex;
   flex-direction: column;
@@ -1908,8 +1923,9 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: min(26px, calc(26px / var(--fs)));
   justify-content: center;
+  min-height: 0;
 }
 
 .intro-q {
@@ -1959,7 +1975,7 @@ body {
 }
 
 .intro-card {
-  padding: 18px 22px;
+  padding: min(18px, calc(18px / var(--fs))) 22px;
   border: var(--line);
   background: var(--white);
   box-shadow: var(--shadow-xs);

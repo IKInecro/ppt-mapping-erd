@@ -231,6 +231,7 @@
     index: 0,
     step: 0,
     fs: fsIndex,
+    fsLevels: FS.slice(),
     tipHost: null,
     go: go,
     next: next,

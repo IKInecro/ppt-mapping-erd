@@ -54,6 +54,21 @@ Buka `http://127.0.0.1:8099/`. Bisa juga buka `index.html` langsung (file://).
 | `Esc` | tutup tooltip / bantuan |
 
 Diagram dan tombol bisa diklik, atau difokus lalu `Space`/`Enter`.
+Kotak kosong di luar elemen atau `Esc` menutup tooltip.
+
+## Ukuran teks
+
+Tombol `A−` / `A+` di chrome, atau `+` / `-`, mengubah ukuran teks lima tingkat:
+**85% · 100% (default) · 115% · 130% · 150%**. `0` kembali ke 100%. Pilihan
+disimpan di browser. Layout tiap slide menyesuaikan otomatis — semua 22 slide
+sudah diuji muat satu layar di kelima tingkat pada 1920×1080, 1440×900, dan
+1280×720.
+
+## Tooltip diagram
+
+Klik elemen (kotak, elips, belah ketupat, node Alamat) → kartu melayang muncul
+menempel di elemen: judul + "apa perannya, jadi apa di tabel". Tooltip terbaca
+keyboard (`Tab` ke elemen, lalu `Space`/`Enter`).
 
 Hash `#/n` menyimpan posisi slide sehingga reload kembali ke slide yang sama.
 
@@ -65,7 +80,9 @@ Semua isi slide ada di **`js/slides.js`**: teks, langkah reveal (`steps`), dan
 - `steps: n` → slide punya `n` langkah reveal; elemen dengan `data-step="k"`
   muncul saat langkah ke-`k`.
 - `accent` menentukan warna aksen slide (`yellow`, `blue`, `pink`, `orange`, `green`).
-- Layout: `cover`, `map`, `split`, `demo`, `beforeafter`, `grid4`, `steps`, `schema`, `closing`.
+- Layout: `cover`, `map`, `intro`, `split`, `demo`, `beforeafter`, `grid4`, `steps`, `schema`, `closing`.
+- Slide `intro` memakai helper `intro({ topik, def, poin, nyata, db })`.
+- Tooltip: pemicu pakai `.hot` atau `.tip-host`; judul dari `aria-label`, isi dari `data-info`.
 
 Gaya di `css/style.css`, mesin navigasi di `js/app.js`. Tidak ada dependency,
 tidak ada build step.
@@ -76,10 +93,11 @@ tidak ada build step.
 node tools/check.mjs
 ```
 
-Membuka deck di Playwright pada 1920×1080, 1440×900, dan 1280×720, lalu
-mengecek tiap slide di tiap langkah: tidak ada elemen keluar stage, tidak ada
-teks terpotong, jumlah titik langkah benar, plus uji navigasi, demo, toggle,
-SFX, dan overlay bantuan. Butuh Playwright dari `../flow-app/node_modules`
+Membuka deck di Playwright pada 1920×1080, 1440×900, dan 1280×720, untuk
+**kelima tingkat ukuran teks**, lalu mengecek tiap slide di tiap langkah: tidak
+ada elemen keluar stage, tidak ada teks terpotong, jumlah titik langkah benar,
+plus uji navigasi, demo, tooltip (posisi di semua pemicu & tingkat), intro,
+toggle, SFX, dan overlay bantuan. Butuh Playwright dari `../flow-app/node_modules`
 atau `PLAYWRIGHT_PATH`.
 
 ## Catatan sinkronisasi
