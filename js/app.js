@@ -111,6 +111,9 @@
   function showInfo(el) {
     var cap = slideEl.querySelector("[data-demo-cap]");
     if (cap && el.dataset.info) cap.textContent = el.dataset.info;
+    var hot = slideEl.querySelectorAll(".hot");
+    for (var i = 0; i < hot.length; i++) hot[i].classList.remove("is-active");
+    el.classList.add("is-active");
   }
 
   document.addEventListener("click", function (e) {

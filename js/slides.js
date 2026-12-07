@@ -282,6 +282,80 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Alamat tidak disimpan sebagai satu kolom. Ia dipecah jadi jalan, kota, kode_pos. Foreign key menyusul setelah semua tabel punya primary key.</p>'
+    },
+    {
+      id: "c-atribut",
+      layout: "grid4",
+      accent: "pink",
+      kode: "C",
+      title: "Atribut",
+      lead: "4 jenis, 4 perlakuan",
+      steps: 3,
+      body:
+        '<div class="attr-grid" data-step="1">' +
+          '<article class="attr-card">' +
+            '<span class="attr-ico"><svg viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="24" ry="12" fill="#fff" stroke="#111" stroke-width="3"/></svg></span>' +
+            '<strong>Sederhana</strong><span class="attr-desc">langsung jadi kolom</span><em>Nama · NIM · SKS</em>' +
+          "</article>" +
+          '<article class="attr-card">' +
+            '<span class="attr-ico"><svg viewBox="0 0 64 44"><ellipse cx="32" cy="10" rx="18" ry="8" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M32 18v8M14 26v8M32 26v8M50 26v8M14 26H50" fill="none" stroke="#111" stroke-width="2.5"/><ellipse cx="14" cy="37" rx="10" ry="5" fill="#fff" stroke="#111" stroke-width="2.5"/><ellipse cx="32" cy="37" rx="10" ry="5" fill="#fff" stroke="#111" stroke-width="2.5"/><ellipse cx="50" cy="37" rx="10" ry="5" fill="#fff" stroke="#111" stroke-width="2.5"/></svg></span>' +
+            '<strong>Komposit</strong><span class="attr-desc">dipecah per bagian</span><em>Alamat → Jalan, Kota, Kode Pos</em>' +
+          "</article>" +
+          '<article class="attr-card">' +
+            '<span class="attr-ico"><svg viewBox="0 0 64 44"><ellipse cx="28" cy="22" rx="20" ry="11" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="36" cy="22" rx="20" ry="11" fill="#fff" stroke="#111" stroke-width="3"/></svg></span>' +
+            '<strong>Multivalue</strong><span class="attr-desc">pindah ke tabel sendiri</span><em>Nomor Telepon · Email</em>' +
+          "</article>" +
+          '<article class="attr-card">' +
+            '<span class="attr-ico"><svg viewBox="0 0 64 44"><ellipse cx="24" cy="22" rx="18" ry="10" fill="#fff" stroke="#111" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M44 22h12M52 16l6 6-6 6" fill="none" stroke="#111" stroke-width="2.5"/></svg></span>' +
+            '<strong>Turunan</strong><span class="attr-desc">nggak disimpan</span><em>Umur dari Tanggal Lahir</em>' +
+          "</article>" +
+        "</div>" +
+        '<div class="c-table" data-step="2">' +
+          '<table class="table-brutal">' +
+            "<caption>Tabel 1. Perlakuan tiap jenis atribut</caption>" +
+            "<thead><tr><th>Jenis</th><th>Contoh</th><th>Perlakuan</th></tr></thead>" +
+            "<tbody>" +
+              "<tr><td>Sederhana</td><td>Nama, NIM, SKS</td><td>satu kolom</td></tr>" +
+              "<tr><td>Komposit</td><td>Alamat</td><td>dipecah jadi beberapa kolom</td></tr>" +
+              "<tr><td>Multivalue</td><td>Nomor Telepon</td><td>tabel baru + FK</td></tr>" +
+              "<tr><td>Turunan</td><td>Umur</td><td>tidak disimpan</td></tr>" +
+            "</tbody>" +
+          "</table>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">Kalau ragu: bisa nggak satu kolom ini diisi dua nilai? Kalau bisa, itu multivalue — pisahkan.</p>'
+    },
+    {
+      id: "c-alamat",
+      layout: "demo",
+      accent: "pink",
+      kode: "C",
+      title: "Alamat Dipecah",
+      lead: "Satu atribut komposit jadi tiga kolom.",
+      steps: 2,
+      body:
+        '<div class="split split-demo alamat-split">' +
+          '<div class="col" data-step="1">' +
+            '<div class="alamat-tree">' +
+              '<div class="tree-top">ALAMAT</div>' +
+              '<div class="tree-stem"></div>' +
+              '<div class="tree-branches">' +
+                '<button class="hot tree-node" data-part="jalan" data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Komponen Jalan">Jalan</button>' +
+                '<button class="hot tree-node" data-part="kota" data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Komponen Kota">Kota</button>' +
+                '<button class="hot tree-node" data-part="kode-pos" data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
+              "</div>" +
+            "</div>" +
+            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik komponen Alamat buat lihat hasilnya.</p>' +
+          "</div>" +
+          '<div class="col alamat-aside" data-step="2">' +
+            '<p class="stat"><b>3</b><span>kolom hasil dari<br>satu atribut</span></p>' +
+            '<p class="col-label">Sebelum → sesudah</p>' +
+            '<div class="terminal">' +
+              '<div class="terminal-bar"><i></i>SATU ATRIBUT, TIGA KOLOM</div>' +
+              "<pre>-- sebelum\nmahasiswa(nim PK, nama, alamat)\n\n-- sesudah\nmahasiswa(nim PK, nama,\n          jalan, kota, kode_pos)</pre>" +
+            "</div>" +
+            '<p class="note">Yang disimpan bukan “Alamat” sebagai satu teks, tapi bagian-bagiannya. Query jadi presisi: <b>WHERE kota = &quot;Bandung&quot;</b>.</p>' +
+          "</div>" +
+        "</div>"
     }
   ];
 })();

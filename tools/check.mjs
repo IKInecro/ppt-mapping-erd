@@ -205,6 +205,30 @@ async function checkPointB(page) {
   await assertSlideFits(page);
 }
 
+async function checkPointC(page) {
+  assert.ok((await page.evaluate(() => SLIDES.length)) >= 8, "slide C tersedia");
+
+  await page.goto(url + "#/7");
+  const names = await page.$$eval(".attr-card strong", (els) => els.map((e) => e.textContent.trim().toLowerCase()));
+  assert.deepEqual(names, ["sederhana", "komposit", "multivalue", "turunan"]);
+  assert.equal(await page.locator(".table-brutal tbody tr").count(), 4);
+  assert.equal(await page.evaluate(() => SLIDES[6].steps), 3);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/8");
+  assert.equal(await page.evaluate(() => SLIDES[7].steps), 2);
+  await press(page, "ArrowRight");
+  const node = page.locator('.hot[data-part="jalan"]');
+  const cap = page.locator("[data-demo-cap]");
+  const before = await cap.textContent();
+  await node.click();
+  assert.ok((await node.getAttribute("class")).includes("is-active"), "komponen Jalan aktif");
+  const after = await cap.textContent();
+  assert.notEqual(after, before);
+  assert.ok(after.includes("kolom jalan"), "caption Jalan menyebut kolom jalan");
+  await assertSlideFits(page);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -223,6 +247,7 @@ try {
       await checkCoverMap(page);
       await checkPointA(page);
       await checkPointB(page);
+      await checkPointC(page);
     }
     await page.close();
   }
