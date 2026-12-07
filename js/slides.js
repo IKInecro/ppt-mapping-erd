@@ -160,7 +160,7 @@
   function intro(o) {
     return (
       '<div class="intro">' +
-        '<p class="intro-q" data-step="1">Apa itu <b>' + o.topik + "</b>?</p>" +
+        '<p class="intro-q" data-step="1">' + (o.tanya || "Apa itu") + " <b>" + o.topik + "</b>?</p>" +
         '<p class="intro-def" data-step="2">' + o.def + "</p>" +
         '<ul class="intro-points" data-step="2">' +
           o.poin.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
@@ -617,6 +617,26 @@
         '<p class="keyline" data-step="3">PK-nya gabungan <b>(nim, kode_mk)</b>. Tanpa dua kunci itu, satu baris nilai tidak bisa dibedakan dari yang lain.</p>'
     },
     {
+      id: "intro-f",
+      layout: "intro",
+      accent: "pink",
+      kode: "F",
+      title: "Apa itu Multivalue?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Multivalue",
+        def: "Atribut multivalue adalah atribut yang dalam satu entitas bisa punya banyak nilai, sehingga tidak boleh disimpan di satu kolom.",
+        poin: [
+          "<b>Contoh: nomor telepon.</b> Satu mahasiswa bisa punya lebih dari satu nomor.",
+          "<b>Melanggar 1NF.</b> Satu sel berisi daftar nilai = data tidak atomik.",
+          "<b>Pindah ke tabel sendiri.</b> Tabel telepon(nim, nomor), satu baris per nomor.",
+        ],
+        nyata: ["Dua nomor HP", "0812… dan 0813… di satu orang"],
+        db: ["Tabel telepon", "telepon(nim FK, nomor)"],
+      }),
+    },
+    {
       id: "f-multivalue",
       layout: "demo",
       accent: "orange",
@@ -661,6 +681,27 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Atribut multivalue tidak muat di satu kolom. Ia pindah ke tabel sendiri dengan FK balik ke pemiliknya.</p>'
+    },
+    {
+      id: "intro-g",
+      layout: "intro",
+      accent: "green",
+      kode: "G",
+      title: "Kenapa Urutannya Penting?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Urutannya Penting",
+        tanya: "Kenapa",
+        def: "Lima langkah mapping berurutan karena foreign key baru bisa ditentukan setelah tabel tujuan dan primary key-nya ada.",
+        poin: [
+          "<b>Entitas dulu.</b> Tabel dan primary key dibentuk sebelum apa pun menunjuk ke sana.",
+          "<b>Lalu atribut, relasi, N:M.</b> Tiap langkah butuh hasil langkah sebelumnya.",
+          "<b>Terakhir cek.</b> Validasi atomic, PK, dan FK sebelum dipakai.",
+        ],
+        nyata: ["Urutan kerja", "Mahasiswa dulu, baru nilai menunjuk ke sana"],
+        db: ["Skema final", "mahasiswa · mata_kuliah · mengambil"],
+      }),
     },
     {
       id: "g-langkah",

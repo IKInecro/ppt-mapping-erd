@@ -544,18 +544,23 @@ async function checkTipContent(page) {
   assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("pemilik"));
 }
 
-// Task 4-5: >= 17; Task 6 mengembalikan ke 22 dan loop penuh.
+// Total 22 slide setelah 7 intro.
+// [id, kata kunci yang wajib ada di .intro-q]
 const INTRO_SLIDES = [
-  ["intro-a", "Apa itu Mapping ERD?"],
-  ["intro-b", "Apa itu Entitas?"],
-  ["intro-c", "Apa itu Atribut?"],
-  ["intro-d", "Apa itu Relasi?"],
-  ["intro-e", "Apa itu Weak Entity?"],
+  ["intro-a", "Mapping ERD"],
+  ["intro-b", "Entitas"],
+  ["intro-c", "Atribut"],
+  ["intro-d", "Relasi"],
+  ["intro-e", "Weak Entity"],
+  ["intro-f", "Multivalue"],
+  ["intro-g", "Urutannya Penting"],
 ];
-const INTRO_TOTAL = 20;
+const INTRO_TOTAL = 22;
+const ORDER = ["cover","map","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
 
 async function checkIntro(page) {
   assert.equal(await page.evaluate(() => SLIDES.length), INTRO_TOTAL, "jumlah slide");
+  assert.deepEqual(await page.evaluate(() => SLIDES.map((x) => x.id)), ORDER, "urutan slide");
   for (const [id, judul] of INTRO_SLIDES) {
     await page.goto(url + "#/" + (await goId(page, id)));
     assert.equal(await page.evaluate(() => SLIDES[DECK.index].layout), "intro", `${id} intro`);
