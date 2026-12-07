@@ -680,3 +680,158 @@ body {
   font-size: 16px;
   line-height: 1.4;
 }
+
+/* ---------------------------------------------------------------- konten B */
+.b-split {
+  align-items: start;
+}
+
+.b-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-top: 4px;
+}
+
+.pk-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  border: var(--line);
+  background: var(--note-bg);
+  box-shadow: var(--shadow-xs);
+  padding: 22px 24px;
+}
+
+.pk-kode {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border: var(--line);
+  background: var(--blue);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.pk-box p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.pk-box b {
+  font-size: 20px;
+}
+
+#slide[data-layout="beforeafter"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ba-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 38px;
+  align-items: center;
+}
+
+.ba-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 430px;
+  padding: 26px 28px;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.ba-badge {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.ba-badge.before {
+  background: var(--pink);
+  color: #fff;
+}
+
+.ba-badge.after {
+  background: var(--green);
+  color: #06240f;
+}
+
+.ba-title {
+  margin: 18px 0 16px;
+  font-family: var(--font-title);
+  font-size: 32px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ba-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ba-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 14px;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.ba-list li span {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.ba-list li.sub {
+  margin-left: 26px;
+  border-style: dashed;
+  background: var(--paper);
+}
+
+.ba-arrow {
+  font-family: var(--font-title);
+  font-size: 104px;
+  line-height: 1;
+}
+
+.ba-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ba-table td {
+  padding: 10px 8px;
+  border-bottom: 2px dashed var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.ba-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ba-table td:last-child {
+  text-align: right;
+  color: var(--muted);
+}

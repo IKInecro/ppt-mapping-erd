@@ -208,6 +208,80 @@
             '<p class="note" data-step="3">Elips jadi kolom. Belah ketupat N:M jadi tabel jembatan. Nama tabel mengikuti entitas.</p>' +
           "</div>" +
         "</div>"
+    },
+    {
+      id: "b-entitas",
+      layout: "split",
+      accent: "blue",
+      kode: "B",
+      title: "Entitas",
+      lead: "1 entitas = 1 tabel",
+      steps: 3,
+      body:
+        '<div class="split b-split">' +
+          '<div class="col">' +
+            '<p class="hook">Satu entitas kuat jadi satu tabel. Primary key ditentukan di langkah ini.</p>' +
+            '<table class="table-brutal" data-step="1">' +
+              "<caption>Empat langkah konversi entitas</caption>" +
+              "<thead><tr><th>#</th><th>Langkah</th><th>Hasil</th></tr></thead>" +
+              "<tbody>" +
+                "<tr><td>1</td><td>Identifikasi entitas</td><td>pastikan itu objek, bukan atribut</td></tr>" +
+                "<tr><td>2</td><td>Bentuk tabel</td><td>nama tabel mewakili objek</td></tr>" +
+                "<tr><td>3</td><td>Masukkan atribut</td><td>jadi kolom dengan tipe data</td></tr>" +
+                "<tr><td>4</td><td>Tandai primary key</td><td>gabungkan kalau kuncinya komposit</td></tr>" +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+          '<div class="col b-aside">' +
+            '<div class="pk-box" data-step="2">' +
+              '<span class="pk-kode">PK</span>' +
+              '<p><b>NIM</b> unik untuk tiap mahasiswa. Kolom ini yang jadi identitas baris — bukan nama, karena nama bisa sama.</p>' +
+            "</div>" +
+            '<div class="terminal" data-step="3">' +
+              '<div class="terminal-bar"><i></i>HASIL TABEL MAHASISWA</div>' +
+              "<pre>mahasiswa (\n  nim           CHAR(8)      PK,\n  nama          VARCHAR(60),\n  tanggal_lahir DATE,\n  jalan         VARCHAR(80),\n  kota          VARCHAR(40),\n  kode_pos      CHAR(5)\n)</pre>" +
+            "</div>" +
+          "</div>" +
+        "</div>"
+    },
+    {
+      id: "b-kolom",
+      layout: "beforeafter",
+      accent: "blue",
+      kode: "B",
+      title: "Atribut Jadi Kolom",
+      lead: "Elips di ERD turun jadi kolom di tabel.",
+      steps: 3,
+      body:
+        '<div class="ba-grid">' +
+          '<div class="ba-side" data-step="1">' +
+            '<span class="ba-badge before">SEBELUM</span>' +
+            '<p class="ba-title">Atribut di ERD</p>' +
+            '<ul class="ba-list">' +
+              "<li><b>NIM</b><span>kunci</span></li>" +
+              "<li><b>Nama</b><span>sederhana</span></li>" +
+              "<li><b>Tanggal_Lahir</b><span>sederhana</span></li>" +
+              '<li><b>Alamat</b><span>komposit</span></li>' +
+              '<li class="sub"><b>Jalan</b><span>bagian</span></li>' +
+              '<li class="sub"><b>Kota</b><span>bagian</span></li>' +
+              '<li class="sub"><b>Kode_Pos</b><span>bagian</span></li>' +
+            "</ul>" +
+          "</div>" +
+          '<div class="ba-arrow" aria-hidden="true">→</div>' +
+          '<div class="ba-side" data-step="2">' +
+            '<span class="ba-badge after">SESUDAH</span>' +
+            '<p class="ba-title">Kolom di tabel</p>' +
+            '<table class="ba-table">' +
+              "<tr><td><b>nim</b></td><td>CHAR(8)</td><td>PK</td></tr>" +
+              "<tr><td><b>nama</b></td><td>VARCHAR(60)</td><td></td></tr>" +
+              "<tr><td><b>tanggal_lahir</b></td><td>DATE</td><td></td></tr>" +
+              "<tr><td><b>jalan</b></td><td>VARCHAR(80)</td><td></td></tr>" +
+              "<tr><td><b>kota</b></td><td>VARCHAR(40)</td><td></td></tr>" +
+              "<tr><td><b>kode_pos</b></td><td>CHAR(5)</td><td></td></tr>" +
+            "</table>" +
+          "</div>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">Alamat tidak disimpan sebagai satu kolom. Ia dipecah jadi jalan, kota, kode_pos. Foreign key menyusul setelah semua tabel punya primary key.</p>'
     }
   ];
 })();

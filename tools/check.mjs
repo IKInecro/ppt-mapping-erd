@@ -153,7 +153,7 @@ async function checkCoverMap(page) {
 }
 
 async function checkPointA(page) {
-  assert.equal(await page.evaluate(() => SLIDES.length), 4, "empat slide tahap A");
+  assert.ok((await page.evaluate(() => SLIDES.length)) >= 4, "slide A tersedia");
 
   await page.goto(url + "#/3");
   const table = page.locator(".table-brutal");
@@ -185,6 +185,26 @@ async function checkPointA(page) {
   assert.equal(await page.evaluate(() => location.hash), hashBefore, "Space tidak pindah slide");
 }
 
+async function checkPointB(page) {
+  assert.ok((await page.evaluate(() => SLIDES.length)) >= 6, "slide B tersedia");
+
+  await page.goto(url + "#/5");
+  const slide5 = await page.textContent("#slide");
+  assert.ok(slide5.toLowerCase().includes("primary key"), "slide B menyebut primary key");
+  assert.equal(await page.locator(".table-brutal tbody tr").count(), 4, "empat langkah");
+  assert.ok(slide5.includes("tanggal_lahir"), "skema memuat tanggal_lahir");
+  assert.equal(await page.evaluate(() => SLIDES[4].steps), 3);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/6");
+  assert.equal(await page.evaluate(() => SLIDES[5].steps), 3);
+  assert.equal(await page.locator(".ba-side").count(), 2, "dua sisi sebelum/sesudah");
+  const ba = await page.textContent("#slide");
+  assert.ok(ba.toLowerCase().includes("sebelum") && ba.toLowerCase().includes("sesudah"));
+  for (const col of ["jalan", "kota", "kode_pos"]) assert.ok(ba.includes(col), `memuat ${col}`);
+  await assertSlideFits(page);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -202,6 +222,7 @@ try {
       await checkSteps(page);
       await checkCoverMap(page);
       await checkPointA(page);
+      await checkPointB(page);
     }
     await page.close();
   }
