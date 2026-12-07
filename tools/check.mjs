@@ -152,6 +152,39 @@ async function checkCoverMap(page) {
   assert.equal(gColor, "rgb(6, 36, 15)", "kartu hijau memakai ink gelap");
 }
 
+async function checkPointA(page) {
+  assert.equal(await page.evaluate(() => SLIDES.length), 4, "empat slide tahap A");
+
+  await page.goto(url + "#/3");
+  const table = page.locator(".table-brutal");
+  assert.equal(await table.count(), 1, "tabel ERD vs Tabel");
+  const headText = await table.locator("thead").textContent();
+  assert.ok(headText.includes("ERD") && headText.includes("Tabel"));
+  assert.equal(await table.locator("tbody tr").count(), 4, "tabel empat baris");
+  assert.equal(await page.evaluate(() => SLIDES[2].steps), 3);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/4");
+  assert.equal(await page.evaluate(() => SLIDES[3].steps), 3);
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => DECK.step), 1);
+  assert.ok((await page.locator(".hot").count()) >= 14, "hotspot ERD lengkap");
+  const cap = page.locator("[data-demo-cap]");
+  const before = await cap.textContent();
+  await page.locator('.hot[aria-label="Atribut Alamat"]').click();
+  const after = await cap.textContent();
+  assert.notEqual(after, before, "caption berubah setelah klik");
+  assert.ok(after.includes("komposit"), "caption Alamat menjelaskan komposit");
+  await assertSlideFits(page);
+
+  await page.locator('.hot[aria-label="Atribut Nama"]').focus();
+  const beforeKey = await cap.textContent();
+  const hashBefore = await page.evaluate(() => location.hash);
+  await press(page, " ");
+  assert.notEqual(await cap.textContent(), beforeKey, "Space mengaktifkan hotspot");
+  assert.equal(await page.evaluate(() => location.hash), hashBefore, "Space tidak pindah slide");
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -168,6 +201,7 @@ try {
       await checkNavigation(page);
       await checkSteps(page);
       await checkCoverMap(page);
+      await checkPointA(page);
     }
     await page.close();
   }

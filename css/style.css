@@ -429,3 +429,254 @@ body {
   background: var(--accent);
   transform: translateY(-2px);
 }
+
+/* ---------------------------------------------------------------- konten A */
+#slide[data-layout="split"] {
+  display: flex;
+  flex-direction: column;
+}
+
+#slide[data-layout="split"] .split {
+  flex: 1;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.split-demo {
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: start;
+  padding-top: 10px;
+}
+
+.demo-aside {
+  padding-top: 26px;
+}
+
+#slide[data-layout="demo"] .slide-head {
+  margin-bottom: 18px;
+}
+
+#slide[data-layout="demo"] .slide-title {
+  font-size: 66px;
+}
+
+.hook {
+  margin: 0 0 28px;
+  max-width: 760px;
+  font-size: 36px;
+  line-height: 1.32;
+}
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  font-family: var(--font-mono);
+  font-size: 17px;
+}
+
+.chip i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  flex: none;
+}
+
+.table-brutal {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.table-brutal caption {
+  caption-side: top;
+  margin-bottom: 10px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.table-brutal th {
+  padding: 10px 14px;
+  border-bottom: var(--line);
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table-brutal td {
+  padding: 15px 14px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+  line-height: 1.3;
+  vertical-align: top;
+}
+
+.table-brutal tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-brutal td:first-child {
+  font-weight: 600;
+}
+
+.keyline {
+  margin: 26px 0 0;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-left: 12px solid var(--accent);
+  background: var(--white);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ demo */
+.diagram {
+  min-width: 0;
+}
+
+.diagram svg {
+  display: block;
+  height: 560px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.split-demo .diagram svg {
+  height: 600px;
+}
+
+.diagram .hot {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.diagram .hot:hover {
+  fill: rgba(250, 204, 21, 0.35);
+}
+
+.diagram .hot:focus {
+  outline: none;
+  fill: rgba(255, 77, 141, 0.3);
+  stroke: var(--pink);
+  stroke-width: 3;
+}
+
+.demo-cap {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  background: var(--note-bg);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.4;
+  min-height: 66px;
+}
+
+.col-label {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.terminal {
+  border: var(--line);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 2px solid #3a3a3a;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #c9c9c9;
+}
+
+.terminal-bar i {
+  width: 12px;
+  height: 12px;
+  background: var(--green);
+  border: 2px solid var(--paper);
+}
+
+.terminal pre {
+  margin: 0;
+  padding: 18px 22px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  color: var(--paper);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 22px;
+  padding: 14px 20px;
+  border: var(--line);
+  background: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.stat b {
+  font-family: var(--font-title);
+  font-size: 58px;
+  line-height: 0.9;
+}
+
+.stat span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.note {
+  margin: 18px 0 0;
+  padding-left: 14px;
+  border-left: 8px solid var(--accent);
+  font-size: 16px;
+  line-height: 1.4;
+}

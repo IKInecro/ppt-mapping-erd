@@ -108,8 +108,23 @@
     if (i !== DECK.index) render(i);
   });
 
+  function showInfo(el) {
+    var cap = slideEl.querySelector("[data-demo-cap]");
+    if (cap && el.dataset.info) cap.textContent = el.dataset.info;
+  }
+
+  document.addEventListener("click", function (e) {
+    var hot = e.target.closest(".hot");
+    if (hot) showInfo(hot);
+  });
+
   document.addEventListener("keydown", function (e) {
     var key = e.key;
+    if ((key === " " || key === "Enter") && e.target.closest(".hot")) {
+      e.preventDefault();
+      showInfo(e.target.closest(".hot"));
+      return;
+    }
     if (key === "ArrowRight" || key === "PageDown" || key === " " || key === "Enter") {
       e.preventDefault();
       next();

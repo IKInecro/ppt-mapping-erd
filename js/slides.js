@@ -23,6 +23,98 @@
     );
   }).join("");
 
+  var ERD_CHEN = `
+  <svg viewBox="0 0 360 300" role="img" aria-labelledby="erdA-title">
+    <title id="erdA-title">ERD Mahasiswa mengambil Mata Kuliah, lengkap dengan atribut komposit Alamat</title>
+    <g stroke="#111" stroke-width="2.5" fill="#fff">
+      <ellipse cx="50" cy="32" rx="32" ry="11"/>
+      <ellipse cx="116" cy="32" rx="26" ry="11"/>
+      <rect x="20" y="92" width="104" height="38"/>
+      <ellipse cx="52" cy="168" rx="44" ry="12"/>
+      <ellipse cx="122" cy="190" rx="30" ry="11"/>
+      <ellipse cx="46" cy="244" rx="29" ry="11"/>
+      <ellipse cx="100" cy="244" rx="22" ry="11"/>
+      <ellipse cx="146" cy="244" rx="20" ry="11"/>
+      <ellipse cx="200" cy="244" rx="31" ry="11"/>
+      <polygon points="180,126 224,150 180,174 136,150"/>
+      <rect x="236" y="92" width="104" height="38"/>
+      <ellipse cx="282" cy="32" rx="40" ry="11"/>
+      <ellipse cx="296" cy="172" rx="30" ry="12"/>
+      <ellipse cx="332" cy="236" rx="24" ry="11"/>
+    </g>
+    <g stroke="#111" stroke-width="2.5" fill="none">
+      <path d="M50 43 L58 92"/>
+      <path d="M116 43 L88 92"/>
+      <path d="M58 130 L52 156"/>
+      <path d="M86 130 L116 179"/>
+      <path d="M122 202 L122 214"/>
+      <path d="M46 214 H200"/>
+      <path d="M46 214 L46 233"/>
+      <path d="M100 214 L100 233"/>
+      <path d="M146 214 L146 233"/>
+      <path d="M200 214 L200 233"/>
+      <path d="M124 115 L136 150"/>
+      <path d="M236 115 L224 150"/>
+      <path d="M282 43 L288 92"/>
+      <path d="M334 130 L334 224"/>
+    </g>
+    <g font-family="'JetBrains Mono',monospace" font-size="8" fill="#111" text-anchor="middle">
+      <text x="50" y="35">NIM (PK)</text>
+      <text x="116" y="35">Nama</text>
+      <text x="52" y="171" font-size="7.5">Tanggal_Lahir</text>
+      <text x="122" y="193">Alamat</text>
+      <text x="46" y="247">No_Telp</text>
+      <text x="100" y="247">Jalan</text>
+      <text x="146" y="247">Kota</text>
+      <text x="200" y="247">Kode_Pos</text>
+      <text x="282" y="35">Kode_MK (PK)</text>
+      <text x="296" y="175">NamaMK</text>
+      <text x="332" y="239">SKS</text>
+      <text x="72" y="116" font-size="10" font-weight="700">MAHASISWA</text>
+      <text x="288" y="116" font-size="10" font-weight="700">MATA_KULIAH</text>
+      <text x="180" y="153" font-size="8" font-weight="700">Mengambil</text>
+      <text x="133" y="110" font-size="9" font-weight="700">N</text>
+      <text x="227" y="110" font-size="9" font-weight="700">M</text>
+    </g>
+    <text x="180" y="286" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="#555" text-anchor="middle">elips = atribut · belah ketupat = relasi · (PK) = primary key</text>
+    <g class="hotspots">
+      <rect class="hot" x="16" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
+        data-info="Entitas MAHASISWA jadi tabel mahasiswa. NIM dipilih sebagai primary key." aria-label="Entitas Mahasiswa"/>
+      <rect class="hot" x="232" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
+        data-info="Entitas MATA_KULIAH jadi tabel mata_kuliah. Kode_MK sebagai primary key." aria-label="Entitas Mata Kuliah"/>
+      <rect class="hot" x="132" y="122" width="96" height="56" fill="transparent" role="button" tabindex="0"
+        data-info="Relasi Mengambil, kardinalitas N:M. Hasil mapping: tabel jembatan mengambil dengan dua foreign key." aria-label="Relasi Mengambil"/>
+      <ellipse class="hot" cx="50" cy="32" rx="34" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="NIM: atribut sederhana, unik tiap baris, jadi primary key tabel mahasiswa." aria-label="Atribut NIM"/>
+      <ellipse class="hot" cx="116" cy="32" rx="28" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Nama: atribut sederhana, langsung jadi kolom nama." aria-label="Atribut Nama"/>
+      <ellipse class="hot" cx="52" cy="168" rx="46" ry="15" fill="transparent" role="button" tabindex="0"
+        data-info="Tanggal_Lahir: atribut sederhana. Umur dihitung dari kolom ini, bukan disimpan." aria-label="Atribut Tanggal Lahir"/>
+      <ellipse class="hot" cx="122" cy="190" rx="32" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Alamat: atribut komposit, dipecah jadi kolom jalan, kota, dan kode_pos." aria-label="Atribut Alamat"/>
+      <ellipse class="hot" cx="46" cy="244" rx="31" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="No_Telp: di ERD ini menempel pada Alamat. Kalau satu orang punya banyak nomor, pindahkan ke tabel telepon (poin F)." aria-label="Atribut No Telp"/>
+      <ellipse class="hot" cx="100" cy="244" rx="24" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Atribut Jalan"/>
+      <ellipse class="hot" cx="146" cy="244" rx="22" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Atribut Kota"/>
+      <ellipse class="hot" cx="200" cy="244" rx="33" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Atribut Kode Pos"/>
+      <ellipse class="hot" cx="282" cy="32" rx="42" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="Kode_MK: atribut sederhana dan unik, jadi primary key tabel mata_kuliah." aria-label="Atribut Kode MK"/>
+      <ellipse class="hot" cx="296" cy="172" rx="32" ry="15" fill="transparent" role="button" tabindex="0"
+        data-info="NamaMK: atribut sederhana, jadi kolom nama_mk." aria-label="Atribut Nama MK"/>
+      <ellipse class="hot" cx="332" cy="236" rx="26" ry="14" fill="transparent" role="button" tabindex="0"
+        data-info="SKS: atribut sederhana, jadi kolom sks di tabel mata_kuliah." aria-label="Atribut SKS"/>
+    </g>
+  </svg>`;
+
+  var SCHEMA_A =
+    "mahasiswa  (nim PK, nama, tanggal_lahir,\n" +
+    "            jalan, kota, kode_pos)\n" +
+    "mata_kuliah(kode_mk PK, nama_mk, sks)\n" +
+    "mengambil  (nim FK, kode_mk FK, PK(nim, kode_mk))";
+
   window.SLIDES = [
     {
       id: "cover",
@@ -57,6 +149,65 @@
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
       body: '<div class="map-grid">' + mapCards + "</div>"
+    },
+    {
+      id: "a-konsep",
+      layout: "split",
+      accent: "yellow",
+      kode: "A",
+      title: "Konsep Dasar",
+      lead: "ERD → tabel",
+      steps: 3,
+      body:
+        '<div class="split">' +
+          '<div class="col">' +
+            '<p class="hook">ERD itu gambar kerja. DBMS cuma mau tabel. Mapping adalah penerjemahnya.</p>' +
+            '<ul class="chips" data-step="1">' +
+              '<li class="chip"><i></i>ERD: model konseptual</li>' +
+              '<li class="chip"><i></i>Tabel: model logis</li>' +
+              '<li class="chip"><i></i>1 kolom = 1 nilai</li>' +
+              '<li class="chip"><i></i>PK &amp; FK penentu bentuk</li>' +
+            "</ul>" +
+          "</div>" +
+          '<div class="col" data-step="2">' +
+            '<table class="table-brutal">' +
+              "<caption>Dua dunia yang dijembatani</caption>" +
+              "<thead><tr><th>Aspek</th><th>ERD</th><th>Tabel</th></tr></thead>" +
+              "<tbody>" +
+                "<tr><td>Bentuk</td><td>entitas, atribut, relasi</td><td>baris &amp; kolom berkunci</td></tr>" +
+                "<tr><td>Nilai</td><td>boleh multivalue</td><td>wajib atomic</td></tr>" +
+                "<tr><td>Hubungan</td><td>garis &amp; belah ketupat</td><td>foreign key</td></tr>" +
+                "<tr><td>Contoh</td><td>Mahasiswa — Mengambil — MK</td><td>mahasiswa(nim) · nilai(nim, kode_mk)</td></tr>" +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+        "</div>" +
+        '<p class="keyline" data-step="3">Mapping bukan menggambar ulang. Ini menyesuaikan tiap komponen ERD ke bentuk yang sah.</p>'
+    },
+    {
+      id: "a-demo",
+      layout: "demo",
+      accent: "yellow",
+      kode: "A",
+      title: "Dari Gambar ke Tiga Tabel",
+      lead: "Klik kotak, elips, atau belah ketupat.",
+      steps: 3,
+      body:
+        '<div class="split split-demo">' +
+          '<div class="diagram" data-step="1">' +
+            ERD_CHEN +
+            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik kotak atau elips buat lihat perannya.</p>' +
+          "</div>" +
+          '<div class="col demo-aside" data-step="2">' +
+            '<p class="stat"><b>3</b><span>tabel hasil<br>dari satu diagram</span></p>' +
+            '<p class="col-label">Hasil mapping</p>' +
+            '<div class="terminal">' +
+              '<div class="terminal-bar"><i></i>SKEMA RELASIONAL</div>' +
+              "<pre>" + SCHEMA_A + "</pre>" +
+            "</div>" +
+            '<p class="note" data-step="3">Elips jadi kolom. Belah ketupat N:M jadi tabel jembatan. Nama tabel mengikuti entitas.</p>' +
+          "</div>" +
+        "</div>"
     }
   ];
 })();
