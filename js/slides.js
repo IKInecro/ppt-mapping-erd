@@ -22,6 +22,16 @@
       lead: "Placeholder dengan tiga step.",
       body: '<p data-step="1">satu</p><p data-step="2">dua</p><p data-step="3">tiga</p>',
       steps: 3
+    },
+    {
+      id: "placeholder-3",
+      layout: "text",
+      accent: "green",
+      kode: "C",
+      title: "Slide Tiga",
+      lead: "Slide sementara untuk menguji step habis.",
+      body: "<p>Slide terakhir sementara.</p>",
+      steps: 0
     }
   ];
 })();

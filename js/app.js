@@ -28,6 +28,14 @@
     return n - 1;
   }
 
+  function applyStep() {
+    var nodes = slideEl.querySelectorAll("[data-step]");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = Number(nodes[i].dataset.step);
+      nodes[i].classList.toggle("is-hidden", n > DECK.step);
+    }
+  }
+
   function render(i) {
     i = Math.max(0, Math.min(total - 1, i));
     var slide = slides[i];
@@ -45,6 +53,7 @@
     stage.style.setProperty("--accent", "var(--" + slide.accent + ")");
     document.body.dataset.slide = slide.id;
     live.textContent = "Slide " + (i + 1) + " dari " + total + ": " + slide.title;
+    applyStep();
 
     var hash = "#/" + (i + 1);
     if (location.hash !== hash) location.hash = hash;
@@ -55,11 +64,24 @@
   }
 
   function next() {
-    if (DECK.index < total - 1) render(DECK.index + 1);
+    var slide = slides[DECK.index];
+    if (DECK.step < slide.steps) {
+      DECK.step++;
+      applyStep();
+    } else if (DECK.index < total - 1) {
+      render(DECK.index + 1);
+    }
   }
 
   function prev() {
-    if (DECK.index > 0) render(DECK.index - 1);
+    if (DECK.step > 0) {
+      DECK.step--;
+      applyStep();
+    } else if (DECK.index > 0) {
+      render(DECK.index - 1);
+      DECK.step = slides[DECK.index].steps;
+      applyStep();
+    }
   }
 
   var DECK = (window.DECK = { index: 0, step: 0, go: go, next: next, prev: prev });

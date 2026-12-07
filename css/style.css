@@ -140,6 +140,22 @@ body {
   letter-spacing: 0.08em;
 }
 
+[data-step] {
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0.18s;
+}
+
+[data-step].is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-step] {
+    transition: none;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
