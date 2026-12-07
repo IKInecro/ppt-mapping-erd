@@ -373,6 +373,7 @@ async function checkControls(page) {
 async function checkReviewFixes(page) {
   const akIdx = await goId(page, "a-konsep");
   for (let i = 0; i < 3; i++) await press(page, "ArrowRight");
+  await page.waitForFunction(() => DECK.step === 3);
   assert.equal(await page.evaluate(() => DECK.step), 3);
   await page.evaluate((n) => {
     location.hash = "#/0" + n;
