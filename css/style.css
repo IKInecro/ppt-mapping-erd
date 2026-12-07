@@ -595,6 +595,24 @@ body {
   height: 600px;
 }
 
+.weak-diagram .hot {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.weak-diagram .hot:hover {
+  fill: rgba(250, 204, 21, 0.35);
+}
+
+.weak-diagram .hot:focus-visible {
+  outline: 3px dashed var(--pink);
+  outline-offset: 2px;
+}
+
+.weak-diagram .hot.is-active {
+  fill: rgba(250, 204, 21, 0.5);
+}
+
 .diagram .hot {
   cursor: pointer;
   pointer-events: all;

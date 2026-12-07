@@ -517,6 +517,26 @@ async function checkTip(page) {
   assert.equal(await tip.evaluate((el) => el.hidden), true, "pindah slide menutup");
 }
 
+async function checkTipContent(page) {
+  await page.goto(url + "#/4");
+  for (const label of ["Entitas Mahasiswa", "Atribut Alamat", "Relasi Mengambil", "Atribut Tanggal Lahir"]) {
+    await page.locator('.hot[aria-label="' + label + '"]').click();
+    const body = await page.locator("#tip .tip-isi").textContent();
+    assert.ok(/tabel|kolom|PK|FK/.test(body), label + " menyebut hasil mapping");
+    assert.ok(body.length <= 150, label + " isi ringkas");
+  }
+  await page.goto(url + "#/5");
+  await press(page, "ArrowRight");
+  await press(page, "ArrowRight");
+  await page.locator(".pk-box").click();
+  assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("unik"));
+  await page.goto(url + "#/11");
+  await press(page, "ArrowRight");
+  assert.ok((await page.locator(".weak-diagram .hot").count()) >= 3, "hotspot weak entity ada");
+  await page.locator('.weak-diagram .hot[aria-label="Kunci parsial"]').click();
+  assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("pemilik"));
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -543,6 +563,7 @@ try {
       await checkReviewFixes(page);
       await checkFontScale(page);
       await checkTip(page);
+      await checkTipContent(page);
     }
     await checkAllSlides(page);
     await page.close();

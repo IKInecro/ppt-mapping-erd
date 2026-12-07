@@ -79,33 +79,33 @@
     <text x="180" y="286" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="#555" text-anchor="middle">elips = atribut · belah ketupat = relasi · (PK) = primary key</text>
     <g class="hotspots">
       <rect class="hot" x="16" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
-        data-info="Entitas MAHASISWA jadi tabel mahasiswa. NIM dipilih sebagai primary key." aria-label="Entitas Mahasiswa"/>
+        data-info="Entitas MAHASISWA → tabel mahasiswa. NIM jadi PK karena unik tiap baris; atribut lain jadi kolom." aria-label="Entitas Mahasiswa"/>
       <rect class="hot" x="232" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
-        data-info="Entitas MATA_KULIAH jadi tabel mata_kuliah. Kode_MK sebagai primary key." aria-label="Entitas Mata Kuliah"/>
+        data-info="Entitas MATA_KULIAH → tabel mata_kuliah. Kode_MK jadi PK; nama_mk dan sks jadi kolom." aria-label="Entitas Mata Kuliah"/>
       <rect class="hot" x="132" y="122" width="96" height="56" fill="transparent" role="button" tabindex="0"
-        data-info="Relasi Mengambil, kardinalitas N:M. Hasil mapping: tabel jembatan mengambil dengan dua foreign key." aria-label="Relasi Mengambil"/>
+        data-info="Relasi Mengambil (N:M) → tabel jembatan mengambil, kolom nim FK + kode_mk FK." aria-label="Relasi Mengambil"/>
       <ellipse class="hot" cx="50" cy="32" rx="34" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="NIM: atribut sederhana, unik tiap baris, jadi primary key tabel mahasiswa." aria-label="Atribut NIM"/>
+        data-info="Atribut NIM → kolom nim, jadi PK tabel mahasiswa karena unik tiap baris." aria-label="Atribut NIM"/>
       <ellipse class="hot" cx="116" cy="32" rx="28" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Nama: atribut sederhana, langsung jadi kolom nama." aria-label="Atribut Nama"/>
+        data-info="Atribut Nama → kolom nama biasa. Bukan kunci, karena bisa sama untuk dua orang." aria-label="Atribut Nama"/>
       <ellipse class="hot" cx="52" cy="168" rx="46" ry="15" fill="transparent" role="button" tabindex="0"
-        data-info="Tanggal_Lahir: atribut sederhana. Umur dihitung dari kolom ini, bukan disimpan." aria-label="Atribut Tanggal Lahir"/>
+        data-info="Atribut Tanggal_Lahir → kolom tanggal_lahir. Umur dihitung saat query, tidak disimpan." aria-label="Atribut Tanggal Lahir"/>
       <ellipse class="hot" cx="122" cy="190" rx="32" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Alamat: atribut komposit, dipecah jadi kolom jalan, kota, dan kode_pos." aria-label="Atribut Alamat"/>
+        data-info="Atribut komposit Alamat → tiga kolom: jalan, kota, kode_pos (bukan satu kolom 'alamat')." aria-label="Atribut Alamat"/>
       <ellipse class="hot" cx="46" cy="244" rx="31" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="No_Telp: di ERD ini menempel pada Alamat. Kalau satu orang punya banyak nomor, pindahkan ke tabel telepon (poin F)." aria-label="Atribut No Telp"/>
+        data-info="No_Telp di ERD ini sifatnya komposit. Kalau banyak nomor per orang → tabel telepon (poin F)." aria-label="Atribut No Telp"/>
       <ellipse class="hot" cx="100" cy="244" rx="24" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Atribut Jalan"/>
+        data-info="Komponen Jalan → kolom jalan. Contoh query: WHERE jalan = &quot;Merdeka&quot;." aria-label="Atribut Jalan"/>
       <ellipse class="hot" cx="146" cy="244" rx="22" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Atribut Kota"/>
+        data-info="Komponen Kota → kolom kota. Contoh query: WHERE kota = &quot;Bandung&quot;." aria-label="Atribut Kota"/>
       <ellipse class="hot" cx="200" cy="244" rx="33" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Atribut Kode Pos"/>
+        data-info="Komponen Kode_Pos → kolom kode_pos. Tiap bagian Alamat dapat kolom sendiri." aria-label="Atribut Kode Pos"/>
       <ellipse class="hot" cx="282" cy="32" rx="42" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kode_MK: atribut sederhana dan unik, jadi primary key tabel mata_kuliah." aria-label="Atribut Kode MK"/>
+        data-info="Atribut Kode_MK → kolom kode_mk, jadi PK tabel mata_kuliah karena unik." aria-label="Atribut Kode MK"/>
       <ellipse class="hot" cx="296" cy="172" rx="32" ry="15" fill="transparent" role="button" tabindex="0"
-        data-info="NamaMK: atribut sederhana, jadi kolom nama_mk." aria-label="Atribut Nama MK"/>
+        data-info="Atribut NamaMK → kolom nama_mk biasa. Namanya tidak dijamin unik, jadi bukan kunci." aria-label="Atribut Nama MK"/>
       <ellipse class="hot" cx="332" cy="236" rx="26" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="SKS: atribut sederhana, jadi kolom sks di tabel mata_kuliah." aria-label="Atribut SKS"/>
+        data-info="Atribut SKS → kolom sks di tabel mata_kuliah (angka, bukan kunci)." aria-label="Atribut SKS"/>
     </g>
   </svg>`;
 
@@ -136,6 +136,18 @@
       <text x="170" y="246" font-size="9">kunci parsial</text>
     </g>
     <text x="188" y="126" font-family="'JetBrains Mono',monospace" font-size="9" fill="#555">identifying</text>
+    <g class="hotspots">
+      <rect class="hot" x="4" y="48" width="100" height="48" fill="transparent" role="button" tabindex="0"
+        data-info="MAHASISWA entitas kuat, punya PK nim. Tanpa NILAI pun tetap bisa berdiri sendiri." aria-label="Entitas Mahasiswa"/>
+      <rect class="hot" x="236" y="48" width="100" height="48" fill="transparent" role="button" tabindex="0"
+        data-info="MATA_KULIAH entitas kuat, PK kode_mk. Memberi satu bagian identitas ke NILAI." aria-label="Entitas Mata Kuliah"/>
+      <polygon class="hot" points="170,46 212,72 170,98 128,72" fill="transparent" role="button" tabindex="0"
+        data-info="Mengambil = identifying relation. Relasi ini yang memberi identitas ke weak entity NILAI." aria-label="Identifying relation"/>
+      <rect class="hot" x="132" y="146" width="76" height="40" fill="transparent" role="button" tabindex="0"
+        data-info="NILAI weak entity, persegi ganda. Jadi tabel nilai tanpa PK mandiri." aria-label="Weak entity Nilai"/>
+      <ellipse class="hot" cx="170" cy="226" rx="28" ry="12" fill="transparent" role="button" tabindex="0"
+        data-info="Kunci parsial: unik hanya di dalam satu pemilik, bukan global. PK gabung dengan kunci pemilik." aria-label="Kunci parsial"/>
+    </g>
   </svg>`;
 
   var SCHEMA_A =
@@ -262,7 +274,7 @@
             "</table>" +
           "</div>" +
           '<div class="col b-aside">' +
-            '<div class="pk-box" data-step="2">' +
+            '<div class="pk-box tip-host" data-step="2" role="button" tabindex="0" aria-label="Primary key" data-info="PK = kolom penanda baris. NIM unik tiap mahasiswa, jadi baris lain tidak bisa punya NIM sama.">' +
               '<span class="pk-kode">PK</span>' +
               '<p><b>NIM</b> unik untuk tiap mahasiswa. Kolom ini yang jadi identitas baris — bukan nama, karena nama bisa sama.</p>' +
             "</div>" +
@@ -369,9 +381,9 @@
               '<div class="tree-top">ALAMAT</div>' +
               '<div class="tree-stem"></div>' +
               '<div class="tree-branches">' +
-                '<button class="hot tree-node" data-part="jalan" data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Komponen Jalan">Jalan</button>' +
-                '<button class="hot tree-node" data-part="kota" data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Komponen Kota">Kota</button>' +
-                '<button class="hot tree-node" data-part="kode-pos" data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
+                '<button class="hot tree-node" data-part="jalan" data-info="Komponen Jalan → kolom jalan. Contoh query: WHERE jalan = &quot;Merdeka&quot;." aria-label="Komponen Jalan">Jalan</button>' +
+                '<button class="hot tree-node" data-part="kota" data-info="Komponen Kota → kolom kota. Contoh query: WHERE kota = &quot;Bandung&quot;." aria-label="Komponen Kota">Kota</button>' +
+                '<button class="hot tree-node" data-part="kode-pos" data-info="Komponen Kode_Pos → kolom kode_pos. Tiap bagian Alamat dapat kolom sendiri." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
               "</div>" +
             "</div>" +
             '<p class="demo-hint">Klik komponen Alamat buat lihat hasilnya.</p>' +

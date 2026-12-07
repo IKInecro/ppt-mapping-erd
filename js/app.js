@@ -286,18 +286,21 @@
   function positionTip(el) {
     var s = stage.getBoundingClientRect();
     var r = el.getBoundingClientRect();
+    /* stage di-scale CSS, jadi ukuran layar dibagi skala agar cocok dengan piksel stage */
+    var k = s.width / 1920 || 1;
     var tw = tipEl.offsetWidth;
     var th = tipEl.offsetHeight;
-    var top = r.bottom - s.top + TIP_GAP;
+    var top = (r.bottom - s.top) / k + TIP_GAP;
     var place = "bottom";
-    if (top + th > s.height - TIP_MARGIN) {
-      top = r.top - s.top - th - TIP_GAP;
+    if (top + th > s.height / k - TIP_MARGIN) {
+      top = (r.top - s.top) / k - th - TIP_GAP;
       place = "top";
     }
-    top = Math.max(TIP_MARGIN, Math.min(top, s.height - th - TIP_MARGIN));
-    var left = r.left - s.left + r.width / 2 - tw / 2;
-    left = Math.max(TIP_MARGIN, Math.min(left, s.width - tw - TIP_MARGIN));
-    var arrowX = Math.max(16, Math.min(r.left - s.left + r.width / 2 - left, tw - 16));
+    top = Math.max(TIP_MARGIN, Math.min(top, s.height / k - th - TIP_MARGIN));
+    var centerX = (r.left - s.left + r.width / 2) / k;
+    var left = centerX - tw / 2;
+    left = Math.max(TIP_MARGIN, Math.min(left, s.width / k - tw - TIP_MARGIN));
+    var arrowX = Math.max(16, Math.min(centerX - left, tw - 16));
     tipEl.dataset.place = place;
     tipEl.style.setProperty("--arrow-x", arrowX + "px");
     tipEl.style.top = top + "px";
