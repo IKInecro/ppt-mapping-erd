@@ -6,6 +6,7 @@
   var slideEl = document.getElementById("slide");
   var slideNo = document.getElementById("slideNo");
   var barFill = document.getElementById("barFill");
+  var stepDots = document.getElementById("stepDots");
   var live = document.getElementById("live");
   var slides = window.SLIDES;
   var total = slides.length;
@@ -34,6 +35,10 @@
       var n = Number(nodes[i].dataset.step);
       nodes[i].classList.toggle("is-hidden", n > DECK.step);
     }
+    var dots = stepDots.children;
+    for (var d = 0; d < dots.length; d++) {
+      dots[d].classList.toggle("is-on", d === DECK.step);
+    }
   }
 
   function render(i) {
@@ -42,15 +47,26 @@
     DECK.index = i;
     DECK.step = 0;
 
-    slideEl.innerHTML =
-      '<p class="kode">' + slide.kode + "</p>" +
-      "<h1>" + slide.title + "</h1>" +
-      "<p>" + slide.lead + "</p>" +
-      slide.body;
+    var head = slide.layout === "cover"
+      ? ""
+      : '<div class="slide-head">' +
+          (slide.kode ? '<span class="slide-label">' + slide.kode + "</span>" : "") +
+          '<h1 class="slide-title">' + slide.title + "</h1>" +
+          (slide.lead ? '<p class="slide-lead">' + slide.lead + "</p>" : "") +
+        "</div>";
+    slideEl.dataset.layout = slide.layout;
+    slideEl.innerHTML = head + slide.body;
     slideNo.textContent =
       String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
     barFill.style.width = ((i + 1) / total) * 100 + "%";
     stage.style.setProperty("--accent", "var(--" + slide.accent + ")");
+    stepDots.hidden = slide.steps === 0;
+    stepDots.innerHTML = "";
+    for (var d = 0; d < slide.steps; d++) {
+      var dot = document.createElement("span");
+      dot.className = "step-dot";
+      stepDots.appendChild(dot);
+    }
     document.body.dataset.slide = slide.id;
     live.textContent = "Slide " + (i + 1) + " dari " + total + ": " + slide.title;
     applyStep();

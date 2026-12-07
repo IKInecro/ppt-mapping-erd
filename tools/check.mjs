@@ -39,32 +39,40 @@ async function assertNoOverflow(page, viewport) {
 
 async function checkNavigation(page) {
   const total = await page.evaluate(() => SLIDES.length);
+  const totalStr = String(total).padStart(2, "0");
   assert.equal(await page.evaluate(() => location.hash), "#/1");
   assert.ok(Math.abs(parseFloat(await page.$eval("#barFill", (el) => el.style.width)) - (1 / total) * 100) < 0.01);
 
+  const firstSteps = await page.evaluate(() => SLIDES[0].steps);
+  for (let i = 0; i < firstSteps; i++) await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => location.hash), "#/1", "step dulu sebelum pindah slide");
+  assert.equal(await page.evaluate(() => DECK.step), firstSteps);
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => location.hash), "#/2");
-  assert.match(await page.textContent("#slideNo"), /^02\s*\/\s*\d+$/);
+  assert.match(await page.textContent("#slideNo"), new RegExp("^02\\s*\\/\\s*" + totalStr + "$"));
   assert.ok(Math.abs(parseFloat(await page.$eval("#barFill", (el) => el.style.width)) - (2 / total) * 100) < 0.01);
 
   await page.goto(url + "#/" + total);
+  const lastSteps = await page.evaluate(() => SLIDES[SLIDES.length - 1].steps);
+  for (let i = 0; i < lastSteps; i++) await press(page, "ArrowRight");
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => location.hash), "#/" + total, "tetap di slide terakhir");
+  for (let i = 0; i < lastSteps; i++) await press(page, "ArrowLeft");
   await press(page, "ArrowLeft");
-  assert.equal(await page.evaluate(() => location.hash), "#/" + (total - 1));
+  assert.equal(await page.evaluate(() => location.hash), "#/" + (total - 1), "mundur ke slide sebelumnya");
 
   await page.goto(url + "#/99");
   assert.equal(await page.evaluate(() => location.hash), "#/" + total, "hash tidak valid di-clamp");
   assert.match(
     await page.textContent("#slideNo"),
-    new RegExp("^" + String(total).padStart(2, "0") + "\\s*\\/\\s*" + String(total).padStart(2, "0") + "$")
+    new RegExp("^" + totalStr + "\\s*\\/\\s*" + totalStr + "$")
   );
 
   await page.goto(url + "#/2");
   await page.reload();
   await page.waitForSelector("#stage");
   assert.equal(await page.evaluate(() => location.hash), "#/2", "reload mempertahankan slide");
-  assert.match(await page.textContent("#slideNo"), /^02\s*\/\s*\d+$/);
+  assert.match(await page.textContent("#slideNo"), new RegExp("^02\\s*\\/\\s*" + totalStr + "$"));
 }
 
 async function checkSteps(page) {
@@ -96,11 +104,52 @@ async function checkSteps(page) {
   assert.ok(Math.abs(after - before) < 2, "reveal tidak menggeser layout");
 
   await press(page, "ArrowRight");
-  assert.equal(await page.evaluate(() => location.hash), "#/3", "step habis pindah slide");
+  const total = await page.evaluate(() => SLIDES.length);
+  if (total > 2) {
+    assert.equal(await page.evaluate(() => location.hash), "#/3", "step habis pindah slide");
+    await press(page, "ArrowLeft");
+    assert.equal(await page.evaluate(() => location.hash), "#/2", "mundur ke slide step");
+    assert.equal(await page.evaluate(() => DECK.step), steps, "masuk dari kanan semua step terbuka");
+  } else {
+    assert.equal(await page.evaluate(() => location.hash), "#/2", "slide terakhir tetap di tempat");
+  }
+}
 
-  await press(page, "ArrowLeft");
-  assert.equal(await page.evaluate(() => location.hash), "#/2", "mundur ke slide step");
-  assert.equal(await page.evaluate(() => DECK.step), steps, "masuk dari kanan semua step terbuka");
+async function assertSlideFits(page) {
+  const bad = await page.evaluate(() => {
+    const stage = document.getElementById("stage").getBoundingClientRect();
+    return [...document.querySelectorAll("#slide *")]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && (r.right > stage.right + 1 || r.left < stage.left - 1 || r.bottom > stage.bottom + 1);
+      })
+      .map((el) => el.className || el.tagName)
+      .slice(0, 5);
+  });
+  assert.deepEqual(bad, [], "tidak ada elemen keluar stage");
+}
+
+async function checkCoverMap(page) {
+  await page.goto(url + "#/1");
+  const cover = await page.textContent("#slide");
+  for (const text of ["MAPPING", "ERD", "mpruy", "MNC University"]) {
+    assert.ok(cover.includes(text), `cover memuat ${text}`);
+  }
+  assert.equal(await page.evaluate(() => DECK.index), 0);
+
+  await page.goto(url + "#/2");
+  assert.equal(await page.locator(".map-card").count(), 7, "tujuh kartu peta");
+  const kode = await page.$$eval(".map-card .map-kode", (els) => els.map((e) => e.textContent.trim()));
+  assert.deepEqual(kode, ["A", "B", "C", "D", "E", "F", "G"]);
+  for (const card of await page.locator(".map-card").all()) {
+    assert.equal(await card.locator(".map-sub").count(), 1);
+    assert.equal(await card.locator(".map-schema").count(), 1);
+  }
+  assert.equal(await page.evaluate(() => SLIDES[1].steps), 7);
+  assert.equal(await page.locator(".step-dot").count(), 7, "titik step sesuai jumlah");
+  assert.equal(await page.locator(".step-dot.is-on").count(), 1, "satu titik aktif");
+  const gColor = await page.locator(".map-card.is-g").evaluate((el) => getComputedStyle(el).color);
+  assert.equal(gColor, "rgb(6, 36, 15)", "kartu hijau memakai ink gelap");
 }
 
 const browser = await chromium.launch();
@@ -113,10 +162,12 @@ try {
     const page = await browser.newPage({ viewport });
     await openDeck(page);
     await assertNoOverflow(page, viewport);
+    await assertSlideFits(page);
     assert.match(await page.textContent("#slideNo"), /^01\s*\/\s*\d+$/);
     if (viewport.width === 1920) {
       await checkNavigation(page);
       await checkSteps(page);
+      await checkCoverMap(page);
     }
     await page.close();
   }
