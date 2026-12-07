@@ -47,7 +47,7 @@
     DECK.index = i;
     DECK.step = 0;
 
-    var head = slide.layout === "cover"
+    var head = slide.layout === "cover" || slide.layout === "closing"
       ? ""
       : '<div class="slide-head">' +
           (slide.kode ? '<span class="slide-label">' + slide.kode + "</span>" : "") +

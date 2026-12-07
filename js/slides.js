@@ -530,6 +530,81 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Atribut multivalue tidak muat di satu kolom. Ia pindah ke tabel sendiri dengan FK balik ke pemiliknya.</p>'
+    },
+    {
+      id: "g-langkah",
+      layout: "steps",
+      accent: "green",
+      kode: "G",
+      title: "Urutan Kerja",
+      lead: "Lima langkah, satu arah. Jangan dibalik.",
+      steps: 5,
+      body:
+        '<ol class="flow flow-big">' +
+          '<li class="flow-step" data-step="1"><span class="flow-no">1</span><div><strong>Entitas → tabel</strong><span>satu entitas kuat, satu tabel</span></div></li>' +
+          '<li class="flow-step" data-step="2"><span class="flow-no">2</span><div><strong>Atribut → kolom</strong><span>komposit dipecah, multivalue dipisah</span></div></li>' +
+          '<li class="flow-step" data-step="3"><span class="flow-no">3</span><div><strong>Relasi → foreign key</strong><span>1:1 di satu sisi, 1:N di sisi banyak</span></div></li>' +
+          '<li class="flow-step" data-step="4"><span class="flow-no">4</span><div><strong>N:M → tabel jembatan</strong><span>dua FK jadi primary key gabungan</span></div></li>' +
+          '<li class="flow-step" data-step="5"><span class="flow-no">5</span><div><strong>Cek ulang</strong><span>tiap kolom atomic, tiap baris punya identitas</span></div></li>' +
+        "</ol>"
+    },
+    {
+      id: "g-skema",
+      layout: "schema",
+      accent: "green",
+      kode: "G",
+      title: "Skema Akhir",
+      lead: "Tiga tabel dari satu ERD. Ini yang di-query.",
+      steps: 2,
+      body:
+        '<div class="schema-grid">' +
+          '<div class="terminal" data-step="1">' +
+            '<div class="terminal-bar"><i></i>SKEMA FINAL</div>' +
+            "<pre>mahasiswa (\n  nim          CHAR(8)  PK,\n  nama         VARCHAR(60),\n  tanggal_lahir DATE,\n  jalan        VARCHAR(80),\n  kota         VARCHAR(40),\n  kode_pos     CHAR(5)\n)\n\nmata_kuliah (\n  kode_mk CHAR(6) PK,\n  nama_mk VARCHAR(60),\n  sks     INT\n)\n\nmengambil (\n  nim     FK → mahasiswa.nim,\n  kode_mk FK → mata_kuliah.kode_mk,\n  nilai   DECIMAL(5,2),\n  PK (nim, kode_mk)\n)</pre>" +
+          "</div>" +
+          '<div class="cheat" data-step="2">' +
+            '<p class="col-label">Tabel contekan</p>' +
+            '<table class="table-brutal cheat-table">' +
+              '<thead><tr><th>Komponen ERD</th><th>Jadi</th></tr></thead>' +
+              "<tbody>" +
+                "<tr><td>Entitas kuat</td><td>tabel + PK</td></tr>" +
+                "<tr><td>Atribut sederhana</td><td>kolom</td></tr>" +
+                "<tr><td>Atribut komposit</td><td>kolom per bagian</td></tr>" +
+                "<tr><td>Atribut multivalue</td><td>tabel baru + FK</td></tr>" +
+                "<tr><td>Atribut turunan</td><td>tidak disimpan</td></tr>" +
+                "<tr><td>Relasi 1:N</td><td>FK di sisi banyak</td></tr>" +
+                "<tr><td>Relasi N:M</td><td>tabel jembatan</td></tr>" +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+        "</div>"
+    },
+    {
+      id: "closing",
+      layout: "closing",
+      accent: "green",
+      kode: "",
+      title: "MAPPING ERD",
+      lead: "",
+      steps: 3,
+      body:
+        '<section class="closing">' +
+          '<div class="close-main">' +
+            '<p class="cover-label" data-step="1">SELESAI</p>' +
+            '<h2 class="close-title">MAPPING<br><span class="hl">ERD</span></h2>' +
+            '<p class="close-lead" data-step="1">Dari gambar ke tabel yang siap di-query.</p>' +
+          "</div>" +
+          '<div class="close-rules">' +
+            '<div class="rule" data-step="2"><span class="rule-no">01</span><b>Atomic</b><p>tiap kolom satu nilai</p></div>' +
+            '<div class="rule" data-step="2"><span class="rule-no">02</span><b>Identitas</b><p>tiap baris punya PK</p></div>' +
+            '<div class="rule" data-step="2"><span class="rule-no">03</span><b>Relasi</b><p>FK di sisi yang benar</p></div>' +
+          "</div>" +
+          '<div class="close-foot" data-step="3">' +
+            '<p class="close-credit"><b>mpruy</b> · MNC University</p>' +
+            '<p class="close-credit-sub">Elfina Maulid, S.Pd., M.Kom.</p>' +
+            '<a class="close-link" href="https://ikinecro.github.io/materi-mapping-erd/">Versi materi lengkap →</a>' +
+          "</div>" +
+        "</section>"
     }
   ];
 })();

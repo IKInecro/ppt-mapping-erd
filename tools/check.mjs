@@ -294,6 +294,34 @@ async function checkPointEF(page) {
   await assertSlideFits(page);
 }
 
+async function checkPointG(page) {
+  const total = await page.evaluate(() => SLIDES.length);
+  assert.equal(total, 15, "lima belas slide");
+
+  await page.goto(url + "#/13");
+  assert.equal(await page.locator(".flow-step").count(), 5, "lima langkah");
+  assert.equal(await page.evaluate(() => SLIDES[12].steps), 5);
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/14");
+  const g14 = await page.textContent("#slide");
+  for (const t of ["mahasiswa", "mata_kuliah", "mengambil"]) assert.ok(g14.includes(t), `skema memuat ${t}`);
+  assert.equal(await page.locator(".cheat-table tbody tr").count(), 7, "tabel contekan tujuh baris");
+  await assertSlideFits(page);
+
+  await page.goto(url + "#/15");
+  const g15 = (await page.textContent("#slide")).toLowerCase();
+  for (const t of ["atomic", "identitas", "mpruy"]) assert.ok(g15.includes(t), `penutup memuat ${t}`);
+  assert.equal(
+    await page.locator('a[href="https://ikinecro.github.io/materi-mapping-erd/"]').count() >= 1,
+    true,
+    "tautan ke materi"
+  );
+  await press(page, "ArrowRight");
+  assert.equal(await page.evaluate(() => location.hash), "#/15", "maju dari penutup tetap");
+  await assertSlideFits(page);
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -315,6 +343,7 @@ try {
       await checkPointC(page);
       await checkPointD(page);
       await checkPointEF(page);
+      await checkPointG(page);
     }
     await page.close();
   }
