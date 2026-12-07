@@ -141,6 +141,7 @@
       String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
     barFill.style.width = ((i + 1) / total) * 100 + "%";
     stage.style.setProperty("--accent", "var(--" + slide.accent + ")");
+    stage.dataset.accent = slide.accent;
     stepDots.hidden = slide.steps === 0;
     stepDots.innerHTML = "";
     for (var d = 0; d < slide.steps; d++) {

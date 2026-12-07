@@ -372,6 +372,49 @@ async function checkControls(page) {
   assert.deepEqual(errors, [], "tidak ada pageerror saat storage diblokir");
 }
 
+async function checkAllSlides(page) {
+  const total = await page.evaluate(() => SLIDES.length);
+  for (let i = 1; i <= total; i++) {
+    await page.goto(url + "#/" + i);
+    await page.waitForSelector("#stage");
+    const steps = await page.evaluate(() => SLIDES[DECK.index].steps);
+    for (let s = 0; s < steps; s++) await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".step-dot").count(), steps, `jumlah titik slide ${i}`);
+
+    const result = await page.evaluate(() => {
+      const stage = document.getElementById("stage");
+      const sb = stage.getBoundingClientRect();
+      const bad = [];
+      for (const el of stage.querySelectorAll("*")) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (r.right > sb.right + 1 || r.bottom > sb.bottom + 1 || r.left < sb.left - 1) {
+          const cls = el.className;
+          bad.push((typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName);
+        }
+      }
+      const textBad = [];
+      for (const el of document.querySelectorAll("#slide *")) {
+        if (!(el instanceof HTMLElement)) continue;
+        if (el.closest(".terminal") || el.tagName === "PRE") continue;
+        if (el.children.length > 0 || !el.textContent.trim()) continue;
+        if (el.scrollWidth > el.clientWidth + 1) {
+          const cls = el.className;
+          textBad.push((typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName);
+        }
+      }
+      return {
+        bad: bad.slice(0, 6),
+        overflowStage: stage.scrollHeight > 1081 || stage.scrollWidth > 1921,
+        textBad: textBad.slice(0, 6),
+      };
+    });
+    assert.deepEqual(result.bad, [], `slide ${i}: elemen keluar stage`);
+    assert.equal(result.overflowStage, false, `slide ${i}: stage tidak overflow`);
+    assert.deepEqual(result.textBad, [], `slide ${i}: teks tidak terpotong`);
+  }
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -396,6 +439,7 @@ try {
       await checkPointG(page);
       await checkControls(page);
     }
+    await checkAllSlides(page);
     await page.close();
   }
   console.log("ok 3 viewports");

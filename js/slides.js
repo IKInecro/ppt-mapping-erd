@@ -188,7 +188,7 @@
       lead: "ERD → tabel",
       steps: 3,
       body:
-        '<div class="split">' +
+        '<div class="split a-split">' +
           '<div class="col">' +
             '<p class="hook">ERD itu gambar kerja. DBMS cuma mau tabel. Mapping adalah penerjemahnya.</p>' +
             '<ul class="chips" data-step="1">' +
@@ -364,6 +364,7 @@
       body:
         '<div class="split split-demo alamat-split">' +
           '<div class="col" data-step="1">' +
+            '<p class="col-label">Atribut komposit</p>' +
             '<div class="alamat-tree">' +
               '<div class="tree-top">ALAMAT</div>' +
               '<div class="tree-stem"></div>' +
@@ -395,7 +396,7 @@
       lead: "FK di sisi yang benar",
       steps: 3,
       body:
-        '<div class="d-rel">' +
+        '<div class="d-rel" data-step="2">' +
           '<div class="card-rows" data-step="1">' +
             '<div class="card-row"><span class="rel-kode">1 : 1</span><div><strong>Satu ke satu</strong><span>FK di salah satu sisi + UNIQUE</span></div><em>dosen — ruang kantor</em></div>' +
             '<div class="card-row"><span class="rel-kode">1 : N</span><div><strong>Satu ke banyak</strong><span>FK di tabel sisi banyak</span></div><em>dosen wali — mahasiswa</em></div>' +
