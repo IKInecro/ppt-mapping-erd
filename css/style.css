@@ -1,0 +1,150 @@
+/* PPT Mapping ERD — neo-brutalist deck. Kanvas tetap 1920x1080. */
+
+@font-face {
+  font-family: "VCR OSD Mono";
+  src: url("../assets/fonts/vcr-osd-mono-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("../assets/fonts/oswald-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #fafafa;
+  --ink: #111111;
+  --white: #ffffff;
+  --muted: #555555;
+  --yellow: #facc15;
+  --pink: #ff4d8d;
+  --blue: #0038ff;
+  --green: #22c55e;
+  --orange: #ff5500;
+  --note-bg: #ffe1ec;
+
+  --line: 3px solid var(--ink);
+  --shadow: 8px 8px 0 var(--ink);
+  --shadow-sm: 6px 6px 0 var(--ink);
+  --shadow-xs: 4px 4px 0 var(--ink);
+
+  --font-display: "VCR OSD Mono", "Courier New", ui-monospace, monospace;
+  --font-title: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --accent: var(--yellow);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+}
+
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: top left;
+  background: var(--paper);
+  padding: 40px 56px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chrome {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: var(--line);
+  padding-bottom: 14px;
+}
+
+.chrome-kode {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.chrome-title {
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+}
+
+#slide {
+  flex: 1;
+  min-height: 0;
+  padding: 36px 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-top: var(--line);
+  padding: 14px 0 18px;
+}
+
+.meter {
+  flex: 1;
+  height: 10px;
+  border: var(--line);
+  background: var(--white);
+}
+
+#barFill {
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: var(--accent);
+}
+
+#slideNo {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
