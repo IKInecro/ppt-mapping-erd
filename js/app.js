@@ -8,11 +8,89 @@
   var barFill = document.getElementById("barFill");
   var stepDots = document.getElementById("stepDots");
   var live = document.getElementById("live");
+  var btnSfx = document.getElementById("btnSfx");
+  var btnHelp = document.getElementById("btnHelp");
+  var btnFull = document.getElementById("btnFull");
+  var help = document.getElementById("help");
+  var helpClose = document.getElementById("btnHelpClose");
   var slides = window.SLIDES;
   var total = slides.length;
 
-  function play() {
-    /* SFX menyusul di Task 11. */
+  function storeGet(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function storeSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      /* mode privat atau storage diblokir: status cukup hilang */
+    }
+  }
+
+  var SOUNDS = {
+    select: "assets/sfx/pilih.wav",
+    back: "assets/sfx/batal.wav",
+    page: "assets/sfx/ganti-halaman.wav",
+    open: "assets/sfx/mau-ini.wav",
+  };
+  var sfxOn = storeGet("ppt.sfx", "on") !== "off";
+
+  function play(name) {
+    if (!sfxOn || !SOUNDS[name]) return;
+    try {
+      var a = new Audio(SOUNDS[name]);
+      a.volume = 0.35;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {
+      /* audio diblokir browser: diam saja */
+    }
+  }
+
+  function syncSfx() {
+    btnSfx.innerHTML = 'SFX<span class="sfx-dot" aria-hidden="true"></span>';
+    btnSfx.setAttribute("aria-pressed", String(sfxOn));
+    btnSfx.setAttribute("aria-label", sfxOn ? "Matikan efek suara" : "Nyalakan efek suara");
+  }
+
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    storeSet("ppt.sfx", sfxOn ? "on" : "off");
+    syncSfx();
+    if (sfxOn) play("select");
+  }
+
+  function goFullscreen() {
+    try {
+      var el = document.documentElement;
+      var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (fn) {
+        var p = fn.call(el);
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {
+      /* fullscreen tidak tersedia: abaikan */
+    }
+  }
+
+  function openHelp() {
+    if (!help.hidden) return;
+    help.hidden = false;
+    play("open");
+    if (helpClose) helpClose.focus();
+  }
+
+  function closeHelp() {
+    if (help.hidden) return;
+    help.hidden = true;
+    play("back");
+    if (btnHelp) btnHelp.focus();
   }
 
   function fit() {
@@ -41,9 +119,12 @@
     }
   }
 
+  var booted = false;
+
   function render(i) {
     i = Math.max(0, Math.min(total - 1, i));
     var slide = slides[i];
+    var changed = DECK.index !== i;
     DECK.index = i;
     DECK.step = 0;
 
@@ -73,6 +154,9 @@
 
     var hash = "#/" + (i + 1);
     if (location.hash !== hash) location.hash = hash;
+
+    if (booted && changed) play("page");
+    booted = true;
   }
 
   function go(i) {
@@ -84,6 +168,7 @@
     if (DECK.step < slide.steps) {
       DECK.step++;
       applyStep();
+      play("select");
     } else if (DECK.index < total - 1) {
       render(DECK.index + 1);
     }
@@ -93,6 +178,7 @@
     if (DECK.step > 0) {
       DECK.step--;
       applyStep();
+      play("back");
     } else if (DECK.index > 0) {
       render(DECK.index - 1);
       DECK.step = slides[DECK.index].steps;
@@ -135,8 +221,42 @@
     if (toggle) setToggle(toggle);
   });
 
+  btnSfx.addEventListener("click", toggleSfx);
+  btnHelp.addEventListener("click", openHelp);
+  btnFull.addEventListener("click", goFullscreen);
+  helpClose.addEventListener("click", closeHelp);
+  help.addEventListener("click", function (e) {
+    if (e.target === help) closeHelp();
+  });
+
   document.addEventListener("keydown", function (e) {
     var key = e.key;
+
+    if (key === "Escape") {
+      if (!help.hidden) {
+        e.preventDefault();
+        closeHelp();
+      }
+      return;
+    }
+    if (key === "?" || (key === "/" && e.shiftKey)) {
+      e.preventDefault();
+      openHelp();
+      return;
+    }
+    if (!help.hidden) return;
+
+    if ((key === "s" || key === "S") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      toggleSfx();
+      return;
+    }
+    if ((key === "f" || key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      goFullscreen();
+      return;
+    }
+
     if ((key === " " || key === "Enter") && e.target.closest(".hot")) {
       e.preventDefault();
       showInfo(e.target.closest(".hot"));
@@ -162,6 +282,7 @@
     }
   });
 
+  syncSfx();
   fit();
   render(location.hash ? hashIndex() : 0);
 })();

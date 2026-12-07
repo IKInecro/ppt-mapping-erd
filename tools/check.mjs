@@ -322,6 +322,56 @@ async function checkPointG(page) {
   await assertSlideFits(page);
 }
 
+async function checkControls(page) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto(url + "#/1");
+  await page.evaluate(() => localStorage.removeItem("ppt.sfx"));
+  await page.reload();
+  await page.waitForSelector("#btnSfx");
+  assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "true", "SFX default nyala");
+
+  await page.locator("#btnSfx").click();
+  assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "false", "klik mematikan SFX");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ppt.sfx")), "off", "status disimpan");
+
+  await page.reload();
+  await page.waitForSelector("#btnSfx");
+  assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "false", "status bertahan setelah reload");
+
+  await page.keyboard.press("s");
+  assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "true", "S menyalakan SFX");
+
+  await page.keyboard.press("Shift+/");
+  assert.equal(await page.locator("#help").evaluate((el) => el.hasAttribute("hidden")), false, "? membuka bantuan");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#help").evaluate((el) => el.hasAttribute("hidden")), true, "Esc menutup bantuan");
+  assert.equal(
+    await page.evaluate(() => document.activeElement && document.activeElement.id),
+    "btnHelp",
+    "fokus balik ke tombol bantuan"
+  );
+
+  await page.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.resolve();
+  });
+  await page.keyboard.press("f");
+  assert.equal(await page.evaluate(() => location.hash), "#/1", "F tidak pindah slide");
+
+  await page.evaluate(() => {
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      value() {
+        throw new Error("blocked");
+      },
+    });
+  });
+  await page.locator("#btnSfx").click();
+  await page.waitForTimeout(100);
+  assert.deepEqual(errors, [], "tidak ada pageerror saat storage diblokir");
+}
+
 const browser = await chromium.launch();
 try {
   for (const viewport of [
@@ -344,6 +394,7 @@ try {
       await checkPointD(page);
       await checkPointEF(page);
       await checkPointG(page);
+      await checkControls(page);
     }
     await page.close();
   }

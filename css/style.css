@@ -1485,3 +1485,143 @@ body {
   box-shadow: 2px 2px 0 var(--ink);
   transform: translate(2px, 2px);
 }
+
+/* ------------------------------------------------------------- chrome aksi */
+.chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 56px;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.chrome-btn:hover {
+  background: var(--paper);
+}
+
+.chrome-btn:focus-visible,
+.help-close:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.btn-sfx .sfx-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  background: var(--green);
+}
+
+.btn-sfx[aria-pressed="false"] .sfx-dot {
+  background: #b9b9b9;
+}
+
+/* ---------------------------------------------------------- overlay bantuan */
+.help {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.help[hidden] {
+  display: none;
+}
+
+.help-panel {
+  width: min(640px, 100%);
+  border: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  padding: 28px 32px 32px;
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: var(--line);
+}
+
+.help-head h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.help-close {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.help-close:hover {
+  background: var(--note-bg);
+}
+
+.help-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 28px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.help-list kbd {
+  min-width: 52px;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  text-align: center;
+}
+
+.help-note {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 2px dashed var(--ink);
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.chrome-btn .ico-full {
+  width: 16px;
+  height: 16px;
+}
