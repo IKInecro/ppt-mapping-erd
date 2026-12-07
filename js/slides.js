@@ -156,6 +156,24 @@
     "mata_kuliah(kode_mk PK, nama_mk, sks)\n" +
     "mengambil  (nim FK, kode_mk FK, PK(nim, kode_mk))";
 
+  /* Arketipe slide pembuka tiap poin: pertanyaan -> definisi + poin -> contoh. */
+  function intro(o) {
+    return (
+      '<div class="intro">' +
+        '<p class="intro-q" data-step="1">Apa itu <b>' + o.topik + "</b>?</p>" +
+        '<p class="intro-def" data-step="2">' + o.def + "</p>" +
+        '<ul class="intro-points" data-step="2">' +
+          o.poin.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
+        "</ul>" +
+        '<div class="intro-contoh" data-step="3">' +
+          '<div class="intro-card"><span>di dunia nyata</span><strong>' + o.nyata[0] + "</strong><p>" + o.nyata[1] + "</p></div>" +
+          '<div class="intro-arrow" aria-hidden="true">→</div>' +
+          '<div class="intro-card"><span>di database</span><strong>' + o.db[0] + "</strong><p>" + o.db[1] + "</p></div>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
   window.SLIDES = [
     {
       id: "cover",
@@ -190,6 +208,26 @@
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
       body: '<div class="map-grid">' + mapCards + "</div>"
+    },
+    {
+      id: "intro-a",
+      layout: "intro",
+      accent: "yellow",
+      kode: "A",
+      title: "Apa itu Mapping ERD?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Mapping ERD",
+        def: "Mapping ERD adalah pekerjaan menerjemahkan satu ERD (gambar entitas, atribut, relasi) menjadi tabel relasional yang siap di-query.",
+        poin: [
+          "<b>ERD = rancangan.</b> Gambarnya dipakai untuk berpikir, bukan untuk dibuka aplikasi.",
+          "<b>DBMS hanya baca tabel.</b> Tidak ada kotak, elips, atau belah ketupat di dalam database.",
+          "<b>Hasilnya skema + kunci.</b> Tabel, kolom, primary key, foreign key — siap diisi data.",
+        ],
+        nyata: ["Daftar nilai di papan", "Dosen mencatat siapa mengambil apa"],
+        db: ["Tabel relasional", "mahasiswa · mata_kuliah · mengambil"],
+      }),
     },
     {
       id: "a-konsep",
@@ -249,6 +287,26 @@
             '<p class="note" data-step="3">Elips jadi kolom. Belah ketupat N:M jadi tabel jembatan. Nama tabel mengikuti entitas.</p>' +
           "</div>" +
         "</div>"
+    },
+    {
+      id: "intro-b",
+      layout: "intro",
+      accent: "blue",
+      kode: "B",
+      title: "Apa itu Entitas?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Entitas",
+        def: "Entitas adalah objek atau hal nyata yang datanya disimpan; tiap entitas kuat jadi satu tabel.",
+        poin: [
+          "<b>Entitas = benda, bukan sifat.</b> Benda bisa punya banyak baris data sendiri.",
+          "<b>Contoh: Mahasiswa.</b> Tiap mahasiswa punya NIM, nama, dan tanggal lahir sendiri.",
+          "<b>Batas: Alamat bukan entitas.</b> Alamat menempel pada mahasiswa; ia atribut, bukan tabel sendiri.",
+        ],
+        nyata: ["Mahasiswa dan Mata Kuliah", "Dua jenis benda yang diurus"],
+        db: ["Dua tabel", "mahasiswa · mata_kuliah"],
+      }),
     },
     {
       id: "b-entitas",

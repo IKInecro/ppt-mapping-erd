@@ -19,6 +19,16 @@ async function openDeck(page) {
   await page.waitForSelector("#stage");
 }
 
+async function goId(page, id) {
+  const idx = await page.evaluate((sid) => SLIDES.findIndex((x) => x.id === sid) + 1, id);
+  await page.goto(url + "#/" + idx);
+  return idx;
+}
+
+async function stepsOf(page, id) {
+  return page.evaluate((sid) => SLIDES.find((x) => x.id === sid).steps, id);
+}
+
 async function press(page, key) {
   await page.keyboard.press(key);
 }
@@ -43,7 +53,7 @@ async function checkNavigation(page) {
   assert.equal(await page.evaluate(() => location.hash), "#/1");
   assert.ok(Math.abs(parseFloat(await page.$eval("#barFill", (el) => el.style.width)) - (1 / total) * 100) < 0.01);
 
-  const firstSteps = await page.evaluate(() => SLIDES[0].steps);
+  const firstSteps = await stepsOf(page, "cover");
   for (let i = 0; i < firstSteps; i++) await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => location.hash), "#/1", "step dulu sebelum pindah slide");
   assert.equal(await page.evaluate(() => DECK.step), firstSteps);
@@ -68,17 +78,16 @@ async function checkNavigation(page) {
     new RegExp("^" + totalStr + "\\s*\\/\\s*" + totalStr + "$")
   );
 
-  await page.goto(url + "#/2");
+  const mapIdx = await goId(page, "map");
   await page.reload();
   await page.waitForSelector("#stage");
-  assert.equal(await page.evaluate(() => location.hash), "#/2", "reload mempertahankan slide");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + mapIdx, "reload mempertahankan slide");
   assert.match(await page.textContent("#slideNo"), new RegExp("^02\\s*\\/\\s*" + totalStr + "$"));
 }
 
 async function checkSteps(page) {
-  const steps = await page.evaluate(() => SLIDES[1].steps);
-
-  await page.goto(url + "#/2");
+  const steps = await stepsOf(page, "map");
+  const mapHash = "#/" + (await goId(page, "map"));
   await page.evaluate(() => { DECK.step = 0; });
   await press(page, "ArrowLeft");
   assert.equal(await page.evaluate(() => location.hash), "#/1", "prev dari step 0 pindah slide");
@@ -106,12 +115,12 @@ async function checkSteps(page) {
   await press(page, "ArrowRight");
   const total = await page.evaluate(() => SLIDES.length);
   if (total > 2) {
-    assert.equal(await page.evaluate(() => location.hash), "#/3", "step habis pindah slide");
+    assert.equal(await page.evaluate(() => location.hash), "#/" + (Number(mapHash.slice(2)) + 1), "step habis pindah slide");
     await press(page, "ArrowLeft");
-    assert.equal(await page.evaluate(() => location.hash), "#/2", "mundur ke slide step");
+    assert.equal(await page.evaluate(() => location.hash), mapHash, "mundur ke slide step");
     assert.equal(await page.evaluate(() => DECK.step), steps, "masuk dari kanan semua step terbuka");
   } else {
-    assert.equal(await page.evaluate(() => location.hash), "#/2", "slide terakhir tetap di tempat");
+    assert.equal(await page.evaluate(() => location.hash), mapHash, "slide terakhir tetap di tempat");
   }
 }
 
@@ -130,14 +139,14 @@ async function assertSlideFits(page) {
 }
 
 async function checkCoverMap(page) {
-  await page.goto(url + "#/1");
+  await page.goto(url + "#/" + (await goId(page, "cover")));
   const cover = await page.textContent("#slide");
   for (const text of ["MAPPING", "ERD", "mpruy", "MNC University"]) {
     assert.ok(cover.includes(text), `cover memuat ${text}`);
   }
   assert.equal(await page.evaluate(() => DECK.index), 0);
 
-  await page.goto(url + "#/2");
+  await page.goto(url + "#/" + (await goId(page, "map")));
   assert.equal(await page.locator(".map-card").count(), 7, "tujuh kartu peta");
   const kode = await page.$$eval(".map-card .map-kode", (els) => els.map((e) => e.textContent.trim()));
   assert.deepEqual(kode, ["A", "B", "C", "D", "E", "F", "G"]);
@@ -145,7 +154,7 @@ async function checkCoverMap(page) {
     assert.equal(await card.locator(".map-sub").count(), 1);
     assert.equal(await card.locator(".map-schema").count(), 1);
   }
-  assert.equal(await page.evaluate(() => SLIDES[1].steps), 7);
+  assert.equal(await stepsOf(page, "map"), 7);
   assert.equal(await page.locator(".step-dot").count(), 7, "titik step sesuai jumlah");
   assert.equal(await page.locator(".step-dot.is-on").count(), 1, "satu titik aktif");
   const gColor = await page.locator(".map-card.is-g").evaluate((el) => getComputedStyle(el).color);
@@ -155,17 +164,17 @@ async function checkCoverMap(page) {
 async function checkPointA(page) {
   assert.ok((await page.evaluate(() => SLIDES.length)) >= 4, "slide A tersedia");
 
-  await page.goto(url + "#/3");
+  await page.goto(url + "#/" + (await goId(page, "a-konsep")));
   const table = page.locator(".table-brutal");
   assert.equal(await table.count(), 1, "tabel ERD vs Tabel");
   const headText = await table.locator("thead").textContent();
   assert.ok(headText.includes("ERD") && headText.includes("Tabel"));
   assert.equal(await table.locator("tbody tr").count(), 4, "tabel empat baris");
-  assert.equal(await page.evaluate(() => SLIDES[2].steps), 3);
+  assert.equal(await stepsOf(page, "a-konsep"), 3);
   await assertSlideFits(page);
 
-  await page.goto(url + "#/4");
-  assert.equal(await page.evaluate(() => SLIDES[3].steps), 3);
+  await page.goto(url + "#/" + (await goId(page, "a-demo")));
+  assert.equal(await stepsOf(page, "a-demo"), 3);
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), 1);
   assert.ok((await page.locator(".hot").count()) >= 14, "hotspot ERD lengkap");
@@ -184,16 +193,16 @@ async function checkPointA(page) {
 async function checkPointB(page) {
   assert.ok((await page.evaluate(() => SLIDES.length)) >= 6, "slide B tersedia");
 
-  await page.goto(url + "#/5");
+  await page.goto(url + "#/" + (await goId(page, "b-entitas")));
   const slide5 = await page.textContent("#slide");
   assert.ok(slide5.toLowerCase().includes("primary key"), "slide B menyebut primary key");
   assert.equal(await page.locator(".table-brutal tbody tr").count(), 4, "empat langkah");
   assert.ok(slide5.includes("tanggal_lahir"), "skema memuat tanggal_lahir");
-  assert.equal(await page.evaluate(() => SLIDES[4].steps), 3);
+  assert.equal(await stepsOf(page, "b-entitas"), 3);
   await assertSlideFits(page);
 
-  await page.goto(url + "#/6");
-  assert.equal(await page.evaluate(() => SLIDES[5].steps), 3);
+  await page.goto(url + "#/" + (await goId(page, "b-kolom")));
+  assert.equal(await stepsOf(page, "b-kolom"), 3);
   assert.equal(await page.locator(".ba-side").count(), 2, "dua sisi sebelum/sesudah");
   const ba = await page.textContent("#slide");
   assert.ok(ba.toLowerCase().includes("sebelum") && ba.toLowerCase().includes("sesudah"));
@@ -204,15 +213,15 @@ async function checkPointB(page) {
 async function checkPointC(page) {
   assert.ok((await page.evaluate(() => SLIDES.length)) >= 8, "slide C tersedia");
 
-  await page.goto(url + "#/7");
+  await page.goto(url + "#/" + (await goId(page, "c-atribut")));
   const names = await page.$$eval(".attr-card strong", (els) => els.map((e) => e.textContent.trim().toLowerCase()));
   assert.deepEqual(names, ["sederhana", "komposit", "multivalue", "turunan"]);
   assert.equal(await page.locator(".table-brutal tbody tr").count(), 4);
-  assert.equal(await page.evaluate(() => SLIDES[6].steps), 3);
+  assert.equal(await stepsOf(page, "c-atribut"), 3);
   await assertSlideFits(page);
 
-  await page.goto(url + "#/8");
-  assert.equal(await page.evaluate(() => SLIDES[7].steps), 2);
+  await page.goto(url + "#/" + (await goId(page, "c-alamat")));
+  assert.equal(await stepsOf(page, "c-alamat"), 2);
   await press(page, "ArrowRight");
   const node = page.locator('.hot[data-part="jalan"]');
   await node.click();
@@ -224,16 +233,15 @@ async function checkPointC(page) {
 async function checkPointD(page) {
   assert.ok((await page.evaluate(() => SLIDES.length)) >= 10, "slide D tersedia");
 
-  await page.goto(url + "#/9");
+  await page.goto(url + "#/" + (await goId(page, "d-relasi")));
   const d9 = await page.textContent("#slide");
   for (const k of ["1 : 1", "1 : N", "N : M"]) assert.ok(d9.includes(k), `memuat ${k}`);
   assert.equal(await page.locator(".card-row").count(), 3, "tiga kartu kardinalitas");
   assert.equal(await page.locator(".table-brutal tbody tr").count(), 3);
-  assert.equal(await page.evaluate(() => SLIDES[8].steps), 3);
+  assert.equal(await stepsOf(page, "d-relasi"), 3);
   await assertSlideFits(page);
-
-  await page.goto(url + "#/10");
-  assert.equal(await page.evaluate(() => SLIDES[9].steps), 3);
+  await page.goto(url + "#/" + (await goId(page, "d-fk")));
+  assert.equal(await stepsOf(page, "d-fk"), 3);
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), 1);
   const wrong = page.locator('[data-toggle-panel="wrong"]');
@@ -258,17 +266,16 @@ async function checkPointD(page) {
 async function checkPointEF(page) {
   assert.ok((await page.evaluate(() => SLIDES.length)) >= 12, "slide E-F tersedia");
 
-  await page.goto(url + "#/11");
+  await page.goto(url + "#/" + (await goId(page, "e-weak")));
   const e = await page.textContent("#slide");
   assert.ok(e.includes("Tanpa PK mandiri"), "slide E menyebut tanpa PK mandiri");
   assert.ok(e.includes("(nim, kode_mk)"), "slide E memuat PK gabungan");
   assert.equal(await page.locator(".weak-diagram svg").count(), 1, "diagram weak entity");
   assert.equal(await page.locator(".weak-diagram .weak-double").count() >= 2, true, "garis ganda");
-  assert.equal(await page.evaluate(() => SLIDES[10].steps), 3);
+  assert.equal(await stepsOf(page, "e-weak"), 3);
   await assertSlideFits(page);
-
-  await page.goto(url + "#/12");
-  assert.equal(await page.evaluate(() => SLIDES[11].steps), 3);
+  await page.goto(url + "#/" + (await goId(page, "f-multivalue")));
+  assert.equal(await stepsOf(page, "f-multivalue"), 3);
   await press(page, "ArrowRight");
   await press(page, "ArrowRight");
   const before = page.locator('[data-toggle-panel="sebelum"]');
@@ -288,20 +295,19 @@ async function checkPointEF(page) {
 
 async function checkPointG(page) {
   const total = await page.evaluate(() => SLIDES.length);
-  assert.equal(total, 15, "lima belas slide");
+  assert.equal(total, INTRO_TOTAL, "jumlah slide");
 
-  await page.goto(url + "#/13");
+  await page.goto(url + "#/" + (await goId(page, "g-langkah")));
   assert.equal(await page.locator(".flow-step").count(), 5, "lima langkah");
-  assert.equal(await page.evaluate(() => SLIDES[12].steps), 5);
+  assert.equal(await stepsOf(page, "g-langkah"), 5);
   await assertSlideFits(page);
-
-  await page.goto(url + "#/14");
+  await page.goto(url + "#/" + (await goId(page, "g-skema")));
   const g14 = await page.textContent("#slide");
   for (const t of ["mahasiswa", "mata_kuliah", "mengambil"]) assert.ok(g14.includes(t), `skema memuat ${t}`);
   assert.equal(await page.locator(".cheat-table tbody tr").count(), 7, "tabel contekan tujuh baris");
   await assertSlideFits(page);
 
-  await page.goto(url + "#/15");
+  await page.goto(url + "#/" + (await goId(page, "closing")));
   const g15 = (await page.textContent("#slide")).toLowerCase();
   for (const t of ["atomic", "identitas", "mpruy"]) assert.ok(g15.includes(t), `penutup memuat ${t}`);
   assert.equal(
@@ -310,7 +316,7 @@ async function checkPointG(page) {
     "tautan ke materi"
   );
   await press(page, "ArrowRight");
-  assert.equal(await page.evaluate(() => location.hash), "#/15", "maju dari penutup tetap");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + total, "maju dari penutup tetap");
   await assertSlideFits(page);
 }
 
@@ -318,7 +324,7 @@ async function checkControls(page) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(url + "#/1");
+  await page.goto(url + "#/" + (await goId(page, "cover")));
   await page.evaluate(() => localStorage.removeItem("ppt.sfx"));
   await page.reload();
   await page.waitForSelector("#btnSfx");
@@ -365,19 +371,19 @@ async function checkControls(page) {
 }
 
 async function checkReviewFixes(page) {
-  await page.goto(url + "#/3");
+  const akIdx = await goId(page, "a-konsep");
   for (let i = 0; i < 3; i++) await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), 3);
-  await page.evaluate(() => {
-    location.hash = "#/03";
-  });
+  await page.evaluate((n) => {
+    location.hash = "#/0" + n;
+  }, akIdx);
   await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => DECK.step), 0, "hash yang sama beda format mereset step");
-  assert.equal(await page.evaluate(() => location.hash), "#/3", "hash dinormalkan");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + akIdx, "hash dinormalkan");
   await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), 1, "navigasi tetap jalan setelah hash berubah");
 
-  await page.goto(url + "#/10");
+  const dFkHash = "#/" + (await goId(page, "d-fk"));
   await press(page, "ArrowRight");
   assert.equal(await page.locator('.toggle-btn[data-toggle="wrong"]').getAttribute("aria-pressed"), "false", "toggle awal netral");
   assert.equal(await page.locator('.toggle-btn[data-toggle="right"]').getAttribute("aria-pressed"), "false", "toggle awal netral 2");
@@ -397,7 +403,7 @@ async function checkReviewFixes(page) {
     document.documentElement.requestFullscreen = () => Promise.resolve();
   });
   await page.keyboard.press("f");
-  assert.equal(await page.evaluate(() => location.hash), "#/10", "F tidak pindah slide saat bantuan tertutup");
+  assert.equal(await page.evaluate(() => location.hash), dFkHash, "F tidak pindah slide saat bantuan tertutup");
 }
 
 async function checkAllSlides(page) {
@@ -444,7 +450,7 @@ async function checkAllSlides(page) {
 }
 
 async function checkFontScale(page) {
-  await page.goto(url + "#/2");
+  await page.goto(url + "#/" + (await goId(page, "a-konsep")));
   await page.evaluate(() => localStorage.removeItem("ppt.fs"));
   await page.evaluate(() => location.reload());
   await page.waitForSelector("#btnFontUp");
@@ -474,7 +480,7 @@ async function checkFontScale(page) {
 }
 
 async function checkTip(page) {
-  await page.goto(url + "#/4");
+  await page.goto(url + "#/" + (await goId(page, "a-demo")));
   await press(page, "ArrowRight");
   const host = page.locator('.hot[aria-label="Atribut Alamat"]');
   const tip = page.locator("#tip");
@@ -508,7 +514,7 @@ async function checkTip(page) {
   await other.focus();
   await press(page, " ");
   assert.equal(await tip.evaluate((el) => el.hidden), false, "Space di pemicu membuka");
-  assert.equal(await page.evaluate(() => location.hash), "#/4", "Space tidak pindah slide");
+  assert.equal(await page.evaluate(() => location.hash), "#/" + (await goId(page, "a-demo")), "Space tidak pindah slide");
   await page.locator("#stage").click({ position: { x: 5, y: 5 } });
   assert.equal(await tip.evaluate((el) => el.hidden), true, "klik luar menutup");
 
@@ -518,23 +524,43 @@ async function checkTip(page) {
 }
 
 async function checkTipContent(page) {
-  await page.goto(url + "#/4");
+  await page.goto(url + "#/" + (await goId(page, "a-demo")));
   for (const label of ["Entitas Mahasiswa", "Atribut Alamat", "Relasi Mengambil", "Atribut Tanggal Lahir"]) {
     await page.locator('.hot[aria-label="' + label + '"]').click();
     const body = await page.locator("#tip .tip-isi").textContent();
     assert.ok(/tabel|kolom|PK|FK/.test(body), label + " menyebut hasil mapping");
     assert.ok(body.length <= 150, label + " isi ringkas");
   }
-  await page.goto(url + "#/5");
+  await page.goto(url + "#/" + (await goId(page, "b-entitas")));
   await press(page, "ArrowRight");
   await press(page, "ArrowRight");
   await page.locator(".pk-box").click();
   assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("unik"));
-  await page.goto(url + "#/11");
+  await page.goto(url + "#/" + (await goId(page, "e-weak")));
   await press(page, "ArrowRight");
   assert.ok((await page.locator(".weak-diagram .hot").count()) >= 3, "hotspot weak entity ada");
   await page.locator('.weak-diagram .hot[aria-label="Kunci parsial"]').click();
   assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("pemilik"));
+}
+
+// Task 4-5: >= 17; Task 6 mengembalikan ke 22 dan loop penuh.
+const INTRO_SLIDES = [
+  [3, "Apa itu Mapping ERD?"],
+  [6, "Apa itu Entitas?"],
+];
+const INTRO_TOTAL = 17;
+
+async function checkIntro(page) {
+  assert.equal(await page.evaluate(() => SLIDES.length), INTRO_TOTAL, "jumlah slide");
+  for (const [i, judul] of INTRO_SLIDES) {
+    await page.goto(url + "#/" + i);
+    assert.equal(await page.evaluate(() => SLIDES[DECK.index].layout), "intro", `slide ${i} intro`);
+    assert.ok((await page.textContent("#slide .intro-q")).includes(judul), `slide ${i} judul`);
+    assert.equal(await page.locator(".intro-def").count(), 1);
+    assert.ok((await page.locator(".intro-points li").count()) >= 2);
+    assert.equal(await page.evaluate(() => SLIDES[DECK.index].steps), 3);
+    await assertSlideFits(page);
+  }
 }
 
 const browser = await chromium.launch();
@@ -564,6 +590,7 @@ try {
       await checkFontScale(page);
       await checkTip(page);
       await checkTipContent(page);
+      await checkIntro(page);
     }
     await checkAllSlides(page);
     await page.close();
