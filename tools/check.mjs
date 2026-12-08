@@ -397,6 +397,9 @@ async function checkReviewFixes(page) {
   assert.equal(await page.evaluate(() => document.activeElement.id), "btnHelpClose", "Tab terkurung di dialog");
   await press(page, "s");
   assert.equal(await page.locator("#btnSfx").getAttribute("aria-pressed"), "true", "S tetap jalan saat bantuan terbuka");
+  const fsBefore = await page.evaluate(() => DECK.fs);
+  await press(page, "+");
+  assert.equal(await page.evaluate(() => DECK.fs), fsBefore, "tombol ukuran teks diam saat bantuan terbuka");
   await press(page, "Escape");
   assert.equal(await page.evaluate(() => document.activeElement.id), "btnSfx", "fokus kembali ke pemicu");
 
@@ -462,10 +465,20 @@ async function checkSlideAt(page, i, fs) {
     const result = await page.evaluate(() => {
       const stage = document.getElementById("stage");
       const sb = stage.getBoundingClientRect();
+      const barTop = document.querySelector(".bar").getBoundingClientRect().top;
+      const expected = "#/" + (DECK.index + 1);
       const bad = [];
-      for (const el of stage.querySelectorAll("*")) {
+      let underFooter = null;
+      for (const el of stage.querySelectorAll("#slide *")) {
+        const cs = getComputedStyle(el);
+        /* lewati node tersembunyi oleh step: rect-nya 0 dan bukan bagian tata letak aktif */
+        if (cs.visibility === "hidden" || cs.display === "none") continue;
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) continue;
+        if (r.bottom > barTop + 0.5 && !underFooter) {
+          const cls = el.className;
+          underFooter = (typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName;
+        }
         if (r.right > sb.right + 0.5 || r.bottom > sb.bottom + 0.5 || r.left < sb.left - 0.5) {
           const cls = el.className;
           bad.push((typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName);
@@ -483,13 +496,43 @@ async function checkSlideAt(page, i, fs) {
       }
       return {
         bad: bad.slice(0, 6),
+        underFooter,
         overflowStage: stage.scrollHeight - stage.clientHeight > 1 || stage.scrollWidth - stage.clientWidth > 1,
         textBad: textBad.slice(0, 6),
+        hashOk: location.hash === expected,
       };
     });
+    assert.equal(result.hashOk, true, `fs ${fs} slide ${i}: hash sesuai slide`);
     assert.deepEqual(result.bad, [], `fs ${fs} slide ${i}: elemen keluar stage`);
+    assert.equal(result.underFooter, null, `fs ${fs} slide ${i}: konten tidak menembus footer`);
     assert.equal(result.overflowStage, false, `fs ${fs} slide ${i}: stage tidak overflow`);
     assert.deepEqual(result.textBad, [], `fs ${fs} slide ${i}: teks tidak terpotong`);
+  }
+}
+
+/* Tap sentuh: target sentuhan bisa <svg>/<rect> induk, bukan elemen pemicu.
+   Card harus tetap terbuka (bug: tap pembuka langsung menutup dirinya). */
+async function checkTouchOpen(page, browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, hasTouch: true });
+  const p = await ctx.newPage();
+  try {
+    await p.goto(url + "#/1");
+    await p.waitForSelector("#stage");
+    await p.goto(url + "#/" + (await goId(p, "a-demo")));
+    await p.keyboard.press("ArrowRight");
+    await p.waitForFunction(() => DECK.step === 1);
+    const box = await p.locator('.hot[aria-label="Atribut Alamat"]').boundingBox();
+    await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForTimeout(120);
+    assert.equal(await p.evaluate(() => !document.getElementById("tip").hidden), true, "tap sentuh membuka tooltip");
+    assert.equal(await p.locator('.hot[aria-label="Atribut Alamat"]').getAttribute("aria-expanded"), "true");
+    /* tap lain di sekitar (bukan pemicu) menutup */
+    const s = await p.locator("#stage").boundingBox();
+    await p.touchscreen.tap(s.x + 8, s.y + 8);
+    await p.waitForTimeout(120);
+    assert.equal(await p.evaluate(() => document.getElementById("tip").hidden), true, "tap di luar menutup");
+  } finally {
+    await ctx.close();
   }
 }
 
@@ -585,6 +628,20 @@ async function checkTipContent(page) {
   assert.ok((await page.locator(".weak-diagram .hot").count()) >= 3, "hotspot weak entity ada");
   await page.locator('.weak-diagram .hot[aria-label="Kunci parsial"]').click();
   assert.ok((await page.locator("#tip .tip-isi").textContent()).includes("pemilik"));
+
+  /* Pindah panel toggle harus menutup tip (pemicunya bisa tersembunyi).
+     Tip dibuka lewat API di slide dengan toggle supaya syaratnya terbukti bisa gagal. */
+  await page.goto(url + "#/" + (await goId(page, "d-fk")));
+  await press(page, "ArrowRight");
+  const opened = await page.evaluate(() => {
+    DECK.tipHost = null;
+    var t = document.getElementById("tip");
+    t.hidden = false;
+    return !t.hidden;
+  });
+  assert.equal(opened, true, "tip terpasang untuk uji");
+  await page.locator('.toggle-btn[data-toggle="right"]').click();
+  assert.equal(await page.evaluate(() => document.getElementById("tip").hidden), true, "toggle menutup tip");
 }
 
 // Total 22 slide setelah 7 intro.
@@ -640,6 +697,7 @@ try {
       await checkControls(page);
       await checkReviewFixes(page);
       await checkFontScale(page);
+      await checkTouchOpen(page, browser);
       await checkTip(page);
       await checkTipContent(page);
       await checkIntro(page);

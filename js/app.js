@@ -294,8 +294,11 @@
     var top = (r.bottom - s.top) / k + TIP_GAP;
     var place = "bottom";
     if (top + th > s.height / k - TIP_MARGIN) {
-      top = (r.top - s.top) / k - th - TIP_GAP;
-      place = "top";
+      var up = (r.top - s.top) / k - th - TIP_GAP;
+      if (up >= TIP_MARGIN) {
+        top = up;
+        place = "top";
+      }
     }
     top = Math.max(TIP_MARGIN, Math.min(top, s.height / k - th - TIP_MARGIN));
     var centerX = (r.left - s.left + r.width / 2) / k;
@@ -309,6 +312,7 @@
   }
 
   function setToggle(btn) {
+    hideTip();
     var key = btn.dataset.toggle;
     var buttons = slideEl.querySelectorAll(".toggle-btn");
     for (var i = 0; i < buttons.length; i++) {
@@ -322,8 +326,13 @@
 
   document.addEventListener("click", function (e) {
     var host = e.target.closest(TIP_HOSTS);
-    if (host && slideEl.contains(host)) showTip(host);
-    else if (tipOpen() && !e.target.closest("#tip")) hideTip();
+    if (host && slideEl.contains(host)) {
+      showTip(host);
+    } else if (tipOpen() && !e.target.closest("#tip") && !slideEl.contains(e.target)) {
+      /* di luar slide & di luar tip: tutup. Tap lain di dalam slide (mis. <svg>
+         yang jadi target sentuhan) tidak menutup, supaya tap pembuka tidak membatalkan dirinya. */
+      hideTip();
+    }
     var toggle = e.target.closest(".toggle-btn");
     if (toggle) setToggle(toggle);
   });
@@ -374,6 +383,7 @@
       openHelp();
       return;
     }
+    if (!help.hidden && (key === "+" || key === "=" || key === "-" || key === "_" || key === "0")) return;
     if ((key === "+" || key === "=") && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       setFont(DECK.fs + 1, true);
@@ -403,7 +413,9 @@
 
     if ((key === " " || key === "Enter") && e.target.closest(TIP_HOSTS)) {
       e.preventDefault();
-      showTip(e.target.closest(TIP_HOSTS));
+      var hostEl = e.target.closest(TIP_HOSTS);
+      if (hostEl.classList.contains("is-active")) hideTip();
+      else showTip(hostEl);
       return;
     }
     if ((key === " " || key === "Enter") && e.target.closest(".toggle-btn")) {

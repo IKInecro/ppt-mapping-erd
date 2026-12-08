@@ -491,7 +491,11 @@ body {
 
 /* Slide A: chip memadat saat teks membesar supaya tetap satu layar di 150%. */
 #slide.a-split-scope .split .hook,
-.a-split .hook {
+/* Ritme vertikal memadat saat teks membesar (bukan mengecilkan font), supaya
+   slide tetap muat di atas footer sampai 150%. min() membuat tidak berubah < 100%. */
+.a-split .hook,
+.b-split .hook,
+.e-split .hook {
   margin-bottom: min(28px, calc(28px / var(--fs)));
 }
 
@@ -499,9 +503,37 @@ body {
   gap: min(12px, calc(12px / var(--fs)));
 }
 
-.a-split .split .chip {
+.a-split .split .chip,
+.split .chip {
   padding-top: min(16px, calc(16px / var(--fs)));
   padding-bottom: min(16px, calc(16px / var(--fs)));
+}
+
+.b-split .table-brutal td,
+.b-split .table-brutal th {
+  padding-top: min(14px, calc(14px / var(--fs)));
+  padding-bottom: min(14px, calc(14px / var(--fs)));
+}
+
+.e-split .weak-list li {
+  padding-top: min(14px, calc(14px / var(--fs)));
+  padding-bottom: min(14px, calc(14px / var(--fs)));
+}
+
+.e-split .weak-list {
+  gap: min(12px, calc(12px / var(--fs)));
+  margin-bottom: min(20px, calc(20px / var(--fs)));
+}
+
+.e-split .terminal pre {
+  padding-top: min(18px, calc(18px / var(--fs)));
+  padding-bottom: min(18px, calc(18px / var(--fs)));
+  line-height: min(1.62, calc(1.62 / var(--fs)));
+}
+
+.e-split .terminal-bar {
+  padding-top: min(10px, calc(10px / var(--fs)));
+  padding-bottom: min(10px, calc(10px / var(--fs)));
 }
 
 .chips {
