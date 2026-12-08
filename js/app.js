@@ -11,6 +11,10 @@
   var btnSfx = document.getElementById("btnSfx");
   var btnHelp = document.getElementById("btnHelp");
   var btnFull = document.getElementById("btnFull");
+  var btnFontDown = document.getElementById("btnFontDown");
+  var btnFontUp = document.getElementById("btnFontUp");
+  var fsVal = document.getElementById("fsVal");
+  var tipEl = document.getElementById("tip");
   var help = document.getElementById("help");
   var helpClose = document.getElementById("btnHelpClose");
   var slides = window.SLIDES;
@@ -26,11 +30,33 @@
   }
 
   function storeSet(key, value) {
+    if (storeGet(key, null) === value) return;
     try {
       localStorage.setItem(key, value);
     } catch (e) {
       /* mode privat atau storage diblokir: status cukup hilang */
     }
+  }
+
+  var FS = ["0.85", "1", "1.15", "1.3", "1.5"];
+  var fsIndex = parseInt(storeGet("ppt.fs", "1"), 10);
+  if (isNaN(fsIndex)) fsIndex = Number(document.documentElement.dataset.fs || 1);
+  if (isNaN(fsIndex)) fsIndex = 1;
+  fsIndex = Math.max(0, Math.min(FS.length - 1, fsIndex));
+
+  function setFont(i, persist) {
+    i = Math.max(0, Math.min(FS.length - 1, i));
+    fsIndex = i;
+    stage.style.setProperty("--fs", String(FS[i]));
+    document.documentElement.dataset.fs = i;
+    fsVal.textContent = Math.round(Number(FS[i]) * 100) + "%";
+    btnFontDown.disabled = i === 0;
+    btnFontUp.disabled = i === FS.length - 1;
+    btnFontUp.setAttribute("aria-label", "Perbesar ukuran teks (sekarang " + Math.round(Number(FS[i]) * 100) + "%)");
+    btnFontDown.setAttribute("aria-label", "Perkecil ukuran teks (sekarang " + Math.round(Number(FS[i]) * 100) + "%)");
+    if (persist) storeSet("ppt.fs", String(i));
+    DECK.fs = i;
+    hideTip();
   }
 
   var SOUNDS = {
@@ -128,6 +154,7 @@
   var selfHash = "";
 
   function render(i) {
+    hideTip();
     i = Math.max(0, Math.min(total - 1, i));
     var slide = slides[i];
     var changed = DECK.index !== i;
@@ -163,6 +190,8 @@
     if (location.hash !== hash) {
       selfHash = hash;
       location.hash = hash;
+    } else {
+      selfHash = hash;
     }
 
     if (booted && changed) play("page");
@@ -174,6 +203,7 @@
   }
 
   function next() {
+    hideTip();
     var slide = slides[DECK.index];
     if (DECK.step < slide.steps) {
       DECK.step++;
@@ -185,6 +215,7 @@
   }
 
   function prev() {
+    hideTip();
     if (DECK.step > 0) {
       DECK.step--;
       applyStep();
@@ -196,24 +227,92 @@
     }
   }
 
-  var DECK = (window.DECK = { index: 0, step: 0, go: go, next: next, prev: prev });
+  var DECK = (window.DECK = {
+    index: 0,
+    step: 0,
+    fs: fsIndex,
+    fsLevels: FS.slice(),
+    tipHost: null,
+    go: go,
+    next: next,
+    prev: prev,
+    setFont: setFont,
+    hideTip: hideTip,
+  });
 
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", function () {
+    fit();
+    if (DECK.tipHost) positionTip(DECK.tipHost);
+  });
   window.addEventListener("hashchange", function () {
     if (location.hash === selfHash) return;
     selfHash = "";
     render(hashIndex());
   });
 
-  function showInfo(el) {
-    var cap = slideEl.querySelector("[data-demo-cap]");
-    if (cap && el.dataset.info) cap.textContent = el.dataset.info;
-    var hot = slideEl.querySelectorAll(".hot");
-    for (var i = 0; i < hot.length; i++) hot[i].classList.remove("is-active");
-    el.classList.add("is-active");
+  var TIP_HOSTS = ".hot, .tip-host";
+  var TIP_MARGIN = 24;
+  var TIP_GAP = 14;
+
+  function tipOpen() {
+    return !tipEl.hidden;
+  }
+
+  function showTip(el) {
+    var body = el.dataset.info || "";
+    if (!body) return;
+    tipEl.querySelector(".tip-judul").textContent = el.getAttribute("aria-label") || "";
+    tipEl.querySelector(".tip-isi").textContent = body;
+    var hosts = slideEl.querySelectorAll(TIP_HOSTS);
+    for (var i = 0; i < hosts.length; i++) {
+      var on = hosts[i] === el;
+      hosts[i].setAttribute("aria-expanded", String(on));
+      hosts[i].classList.toggle("is-active", on);
+    }
+    tipEl.hidden = false;
+    positionTip(el);
+    DECK.tipHost = el;
+  }
+
+  function hideTip() {
+    if (tipOpen()) tipEl.hidden = true;
+    var hosts = slideEl.querySelectorAll(TIP_HOSTS);
+    for (var i = 0; i < hosts.length; i++) {
+      hosts[i].setAttribute("aria-expanded", "false");
+      hosts[i].classList.remove("is-active");
+    }
+    DECK.tipHost = null;
+  }
+
+  function positionTip(el) {
+    var s = stage.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    /* stage di-scale CSS, jadi ukuran layar dibagi skala agar cocok dengan piksel stage */
+    var k = s.width / 1920 || 1;
+    var tw = tipEl.offsetWidth;
+    var th = tipEl.offsetHeight;
+    var top = (r.bottom - s.top) / k + TIP_GAP;
+    var place = "bottom";
+    if (top + th > s.height / k - TIP_MARGIN) {
+      var up = (r.top - s.top) / k - th - TIP_GAP;
+      if (up >= TIP_MARGIN) {
+        top = up;
+        place = "top";
+      }
+    }
+    top = Math.max(TIP_MARGIN, Math.min(top, s.height / k - th - TIP_MARGIN));
+    var centerX = (r.left - s.left + r.width / 2) / k;
+    var left = centerX - tw / 2;
+    left = Math.max(TIP_MARGIN, Math.min(left, s.width / k - tw - TIP_MARGIN));
+    var arrowX = Math.max(16, Math.min(centerX - left, tw - 16));
+    tipEl.dataset.place = place;
+    tipEl.style.setProperty("--arrow-x", arrowX + "px");
+    tipEl.style.top = top + "px";
+    tipEl.style.left = left + "px";
   }
 
   function setToggle(btn) {
+    hideTip();
     var key = btn.dataset.toggle;
     var buttons = slideEl.querySelectorAll(".toggle-btn");
     for (var i = 0; i < buttons.length; i++) {
@@ -226,12 +325,24 @@
   }
 
   document.addEventListener("click", function (e) {
-    var hot = e.target.closest(".hot");
-    if (hot) showInfo(hot);
+    var host = e.target.closest(TIP_HOSTS);
+    if (host && slideEl.contains(host)) {
+      showTip(host);
+    } else if (tipOpen() && !e.target.closest("#tip") && !slideEl.contains(e.target)) {
+      /* di luar slide & di luar tip: tutup. Tap lain di dalam slide (mis. <svg>
+         yang jadi target sentuhan) tidak menutup, supaya tap pembuka tidak membatalkan dirinya. */
+      hideTip();
+    }
     var toggle = e.target.closest(".toggle-btn");
     if (toggle) setToggle(toggle);
   });
 
+  btnFontDown.addEventListener("click", function () {
+    setFont(DECK.fs - 1, true);
+  });
+  btnFontUp.addEventListener("click", function () {
+    setFont(DECK.fs + 1, true);
+  });
   btnSfx.addEventListener("click", toggleSfx);
   btnHelp.addEventListener("click", openHelp);
   btnFull.addEventListener("click", goFullscreen);
@@ -261,6 +372,9 @@
       if (!help.hidden) {
         e.preventDefault();
         closeHelp();
+      } else if (tipOpen()) {
+        e.preventDefault();
+        hideTip();
       }
       return;
     }
@@ -269,6 +383,23 @@
       openHelp();
       return;
     }
+    if (!help.hidden && (key === "+" || key === "=" || key === "-" || key === "_" || key === "0")) return;
+    if ((key === "+" || key === "=") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setFont(DECK.fs + 1, true);
+      return;
+    }
+    if ((key === "-" || key === "_") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setFont(DECK.fs - 1, true);
+      return;
+    }
+    if (key === "0" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setFont(1, true);
+      return;
+    }
+
     if ((key === "s" || key === "S") && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       toggleSfx();
@@ -280,9 +411,11 @@
       return;
     }
 
-    if ((key === " " || key === "Enter") && e.target.closest(".hot")) {
+    if ((key === " " || key === "Enter") && e.target.closest(TIP_HOSTS)) {
       e.preventDefault();
-      showInfo(e.target.closest(".hot"));
+      var hostEl = e.target.closest(TIP_HOSTS);
+      if (hostEl.classList.contains("is-active")) hideTip();
+      else showTip(hostEl);
       return;
     }
     if ((key === " " || key === "Enter") && e.target.closest(".toggle-btn")) {
@@ -306,6 +439,7 @@
   });
 
   syncSfx();
+  setFont(fsIndex);
   fit();
   render(location.hash ? hashIndex() : 0);
 })();

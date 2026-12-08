@@ -79,33 +79,33 @@
     <text x="180" y="286" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="#555" text-anchor="middle">elips = atribut · belah ketupat = relasi · (PK) = primary key</text>
     <g class="hotspots">
       <rect class="hot" x="16" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
-        data-info="Entitas MAHASISWA jadi tabel mahasiswa. NIM dipilih sebagai primary key." aria-label="Entitas Mahasiswa"/>
+        data-info="Entitas MAHASISWA → tabel mahasiswa. NIM jadi PK karena unik tiap baris; atribut lain jadi kolom." aria-label="Entitas Mahasiswa"/>
       <rect class="hot" x="232" y="88" width="112" height="46" fill="transparent" role="button" tabindex="0"
-        data-info="Entitas MATA_KULIAH jadi tabel mata_kuliah. Kode_MK sebagai primary key." aria-label="Entitas Mata Kuliah"/>
+        data-info="Entitas MATA_KULIAH → tabel mata_kuliah. Kode_MK jadi PK; nama_mk dan sks jadi kolom." aria-label="Entitas Mata Kuliah"/>
       <rect class="hot" x="132" y="122" width="96" height="56" fill="transparent" role="button" tabindex="0"
-        data-info="Relasi Mengambil, kardinalitas N:M. Hasil mapping: tabel jembatan mengambil dengan dua foreign key." aria-label="Relasi Mengambil"/>
+        data-info="Relasi Mengambil (N:M) → tabel jembatan mengambil, kolom nim FK + kode_mk FK." aria-label="Relasi Mengambil"/>
       <ellipse class="hot" cx="50" cy="32" rx="34" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="NIM: atribut sederhana, unik tiap baris, jadi primary key tabel mahasiswa." aria-label="Atribut NIM"/>
+        data-info="Atribut NIM → kolom nim, jadi PK tabel mahasiswa karena unik tiap baris." aria-label="Atribut NIM"/>
       <ellipse class="hot" cx="116" cy="32" rx="28" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Nama: atribut sederhana, langsung jadi kolom nama." aria-label="Atribut Nama"/>
+        data-info="Atribut Nama → kolom nama biasa. Bukan kunci, karena bisa sama untuk dua orang." aria-label="Atribut Nama"/>
       <ellipse class="hot" cx="52" cy="168" rx="46" ry="15" fill="transparent" role="button" tabindex="0"
-        data-info="Tanggal_Lahir: atribut sederhana. Umur dihitung dari kolom ini, bukan disimpan." aria-label="Atribut Tanggal Lahir"/>
+        data-info="Atribut Tanggal_Lahir → kolom tanggal_lahir. Umur dihitung saat query, tidak disimpan." aria-label="Atribut Tanggal Lahir"/>
       <ellipse class="hot" cx="122" cy="190" rx="32" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Alamat: atribut komposit, dipecah jadi kolom jalan, kota, dan kode_pos." aria-label="Atribut Alamat"/>
+        data-info="Atribut komposit Alamat → tiga kolom: jalan, kota, kode_pos (bukan satu kolom 'alamat')." aria-label="Atribut Alamat"/>
       <ellipse class="hot" cx="46" cy="244" rx="31" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="No_Telp: di ERD ini menempel pada Alamat. Kalau satu orang punya banyak nomor, pindahkan ke tabel telepon (poin F)." aria-label="Atribut No Telp"/>
+        data-info="No_Telp di ERD ini sifatnya komposit. Kalau banyak nomor per orang → tabel telepon (poin F)." aria-label="Atribut No Telp"/>
       <ellipse class="hot" cx="100" cy="244" rx="24" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Atribut Jalan"/>
+        data-info="Komponen Jalan → kolom jalan. Contoh query: WHERE jalan = &quot;Merdeka&quot;." aria-label="Atribut Jalan"/>
       <ellipse class="hot" cx="146" cy="244" rx="22" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Atribut Kota"/>
+        data-info="Komponen Kota → kolom kota. Contoh query: WHERE kota = &quot;Bandung&quot;." aria-label="Atribut Kota"/>
       <ellipse class="hot" cx="200" cy="244" rx="33" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Atribut Kode Pos"/>
+        data-info="Komponen Kode_Pos → kolom kode_pos. Tiap bagian Alamat dapat kolom sendiri." aria-label="Atribut Kode Pos"/>
       <ellipse class="hot" cx="282" cy="32" rx="42" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="Kode_MK: atribut sederhana dan unik, jadi primary key tabel mata_kuliah." aria-label="Atribut Kode MK"/>
+        data-info="Atribut Kode_MK → kolom kode_mk, jadi PK tabel mata_kuliah karena unik." aria-label="Atribut Kode MK"/>
       <ellipse class="hot" cx="296" cy="172" rx="32" ry="15" fill="transparent" role="button" tabindex="0"
-        data-info="NamaMK: atribut sederhana, jadi kolom nama_mk." aria-label="Atribut Nama MK"/>
+        data-info="Atribut NamaMK → kolom nama_mk biasa. Namanya tidak dijamin unik, jadi bukan kunci." aria-label="Atribut Nama MK"/>
       <ellipse class="hot" cx="332" cy="236" rx="26" ry="14" fill="transparent" role="button" tabindex="0"
-        data-info="SKS: atribut sederhana, jadi kolom sks di tabel mata_kuliah." aria-label="Atribut SKS"/>
+        data-info="Atribut SKS → kolom sks di tabel mata_kuliah (angka, bukan kunci)." aria-label="Atribut SKS"/>
     </g>
   </svg>`;
 
@@ -136,6 +136,18 @@
       <text x="170" y="246" font-size="9">kunci parsial</text>
     </g>
     <text x="188" y="126" font-family="'JetBrains Mono',monospace" font-size="9" fill="#555">identifying</text>
+    <g class="hotspots">
+      <rect class="hot" x="4" y="48" width="100" height="48" fill="transparent" role="button" tabindex="0"
+        data-info="MAHASISWA entitas kuat, punya PK nim. Tanpa NILAI pun tetap bisa berdiri sendiri." aria-label="Entitas Mahasiswa"/>
+      <rect class="hot" x="236" y="48" width="100" height="48" fill="transparent" role="button" tabindex="0"
+        data-info="MATA_KULIAH entitas kuat, PK kode_mk. Memberi satu bagian identitas ke NILAI." aria-label="Entitas Mata Kuliah"/>
+      <polygon class="hot" points="170,46 212,72 170,98 128,72" fill="transparent" role="button" tabindex="0"
+        data-info="Mengambil = identifying relation. Relasi ini yang memberi identitas ke weak entity NILAI." aria-label="Identifying relation"/>
+      <rect class="hot" x="132" y="146" width="76" height="40" fill="transparent" role="button" tabindex="0"
+        data-info="NILAI weak entity, persegi ganda. Jadi tabel nilai tanpa PK mandiri." aria-label="Weak entity Nilai"/>
+      <ellipse class="hot" cx="170" cy="226" rx="28" ry="12" fill="transparent" role="button" tabindex="0"
+        data-info="Kunci parsial: unik hanya di dalam satu pemilik, bukan global. PK gabung dengan kunci pemilik." aria-label="Kunci parsial"/>
+    </g>
   </svg>`;
 
   var SCHEMA_A =
@@ -143,6 +155,24 @@
     "            jalan, kota, kode_pos)\n" +
     "mata_kuliah(kode_mk PK, nama_mk, sks)\n" +
     "mengambil  (nim FK, kode_mk FK, PK(nim, kode_mk))";
+
+  /* Arketipe slide pembuka tiap poin: pertanyaan -> definisi + poin -> contoh. */
+  function intro(o) {
+    return (
+      '<div class="intro">' +
+        '<p class="intro-q" data-step="1">' + (o.tanya || "Apa itu") + " <b>" + o.topik + "</b>?</p>" +
+        '<p class="intro-def" data-step="2">' + o.def + "</p>" +
+        '<ul class="intro-points" data-step="2">' +
+          o.poin.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
+        "</ul>" +
+        '<div class="intro-contoh" data-step="3">' +
+          '<div class="intro-card"><span>di dunia nyata</span><strong>' + o.nyata[0] + "</strong><p>" + o.nyata[1] + "</p></div>" +
+          '<div class="intro-arrow" aria-hidden="true">→</div>' +
+          '<div class="intro-card"><span>di database</span><strong>' + o.db[0] + "</strong><p>" + o.db[1] + "</p></div>" +
+        "</div>" +
+      "</div>"
+    );
+  }
 
   window.SLIDES = [
     {
@@ -178,6 +208,26 @@
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
       body: '<div class="map-grid">' + mapCards + "</div>"
+    },
+    {
+      id: "intro-a",
+      layout: "intro",
+      accent: "yellow",
+      kode: "A",
+      title: "Apa itu Mapping ERD?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Mapping ERD",
+        def: "Mapping ERD adalah pekerjaan menerjemahkan satu ERD (gambar entitas, atribut, relasi) menjadi tabel relasional yang siap di-query.",
+        poin: [
+          "<b>ERD = rancangan.</b> Gambarnya dipakai untuk berpikir, bukan untuk dibuka aplikasi.",
+          "<b>DBMS hanya baca tabel.</b> Tidak ada kotak, elips, atau belah ketupat di dalam database.",
+          "<b>Hasilnya skema + kunci.</b> Tabel, kolom, primary key, foreign key — siap diisi data.",
+        ],
+        nyata: ["Daftar nilai di papan", "Dosen mencatat siapa mengambil apa"],
+        db: ["Tabel relasional", "mahasiswa · mata_kuliah · mengambil"],
+      }),
     },
     {
       id: "a-konsep",
@@ -225,7 +275,7 @@
         '<div class="split split-demo">' +
           '<div class="diagram" data-step="1">' +
             ERD_CHEN +
-            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik kotak atau elips buat lihat perannya.</p>' +
+
           "</div>" +
           '<div class="col demo-aside" data-step="2">' +
             '<p class="stat"><b>3</b><span>tabel hasil<br>dari satu diagram</span></p>' +
@@ -237,6 +287,26 @@
             '<p class="note" data-step="3">Elips jadi kolom. Belah ketupat N:M jadi tabel jembatan. Nama tabel mengikuti entitas.</p>' +
           "</div>" +
         "</div>"
+    },
+    {
+      id: "intro-b",
+      layout: "intro",
+      accent: "blue",
+      kode: "B",
+      title: "Apa itu Entitas?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Entitas",
+        def: "Entitas adalah objek atau hal nyata yang datanya disimpan; tiap entitas kuat jadi satu tabel.",
+        poin: [
+          "<b>Entitas = benda, bukan sifat.</b> Benda bisa punya banyak baris data sendiri.",
+          "<b>Contoh: Mahasiswa.</b> Tiap mahasiswa punya NIM, nama, dan tanggal lahir sendiri.",
+          "<b>Batas: Alamat bukan entitas.</b> Alamat menempel pada mahasiswa; ia atribut, bukan tabel sendiri.",
+        ],
+        nyata: ["Mahasiswa dan Mata Kuliah", "Dua jenis benda yang diurus"],
+        db: ["Dua tabel", "mahasiswa · mata_kuliah"],
+      }),
     },
     {
       id: "b-entitas",
@@ -262,7 +332,7 @@
             "</table>" +
           "</div>" +
           '<div class="col b-aside">' +
-            '<div class="pk-box" data-step="2">' +
+            '<div class="pk-box tip-host" data-step="2" role="button" tabindex="0" aria-label="Primary key" data-info="PK = kolom penanda baris. NIM unik tiap mahasiswa, jadi baris lain tidak bisa punya NIM sama.">' +
               '<span class="pk-kode">PK</span>' +
               '<p><b>NIM</b> unik untuk tiap mahasiswa. Kolom ini yang jadi identitas baris — bukan nama, karena nama bisa sama.</p>' +
             "</div>" +
@@ -311,6 +381,26 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Alamat tidak disimpan sebagai satu kolom. Ia dipecah jadi jalan, kota, kode_pos. Foreign key menyusul setelah semua tabel punya primary key.</p>'
+    },
+    {
+      id: "intro-c",
+      layout: "intro",
+      accent: "pink",
+      kode: "C",
+      title: "Apa itu Atribut?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Atribut",
+        def: "Atribut adalah sifat atau data yang dimiliki entitas; jenisnya menentukan jadi berapa kolom.",
+        poin: [
+          "<b>Empat jenis.</b> Sederhana, komposit, multivalue, dan turunan.",
+          "<b>Komposit &amp; multivalue diperlakukan khusus.</b> Komposit dipecah; multivalue pindah tabel.",
+          "<b>Nama atribut jadi nama kolom.</b> Nama di ERD dipakai apa adanya di tabel.",
+        ],
+        nyata: ["Data tiap mahasiswa", "NIM, nama, tanggal lahir, alamat"],
+        db: ["Kolom di tabel", "nim · nama · tanggal_lahir · jalan…"],
+      }),
     },
     {
       id: "c-atribut",
@@ -369,12 +459,12 @@
               '<div class="tree-top">ALAMAT</div>' +
               '<div class="tree-stem"></div>' +
               '<div class="tree-branches">' +
-                '<button class="hot tree-node" data-part="jalan" data-info="Jalan: komponen Alamat, jadi kolom jalan." aria-label="Komponen Jalan">Jalan</button>' +
-                '<button class="hot tree-node" data-part="kota" data-info="Kota: komponen Alamat, jadi kolom kota." aria-label="Komponen Kota">Kota</button>' +
-                '<button class="hot tree-node" data-part="kode-pos" data-info="Kode_Pos: komponen Alamat, jadi kolom kode_pos." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
+                '<button class="hot tree-node" data-part="jalan" data-info="Komponen Jalan → kolom jalan. Contoh query: WHERE jalan = &quot;Merdeka&quot;." aria-label="Komponen Jalan">Jalan</button>' +
+                '<button class="hot tree-node" data-part="kota" data-info="Komponen Kota → kolom kota. Contoh query: WHERE kota = &quot;Bandung&quot;." aria-label="Komponen Kota">Kota</button>' +
+                '<button class="hot tree-node" data-part="kode-pos" data-info="Komponen Kode_Pos → kolom kode_pos. Tiap bagian Alamat dapat kolom sendiri." aria-label="Komponen Kode Pos">Kode_Pos</button>' +
               "</div>" +
             "</div>" +
-            '<p class="demo-cap" data-demo-cap aria-live="polite">Klik komponen Alamat buat lihat hasilnya.</p>' +
+            '<p class="demo-hint">Klik komponen Alamat buat lihat hasilnya.</p>' +
           "</div>" +
           '<div class="col alamat-aside" data-step="2">' +
             '<p class="stat"><b>3</b><span>kolom hasil dari<br>satu atribut</span></p>' +
@@ -386,6 +476,26 @@
             '<p class="note">Yang disimpan bukan “Alamat” sebagai satu teks, tapi bagian-bagiannya. Query jadi presisi: <b>WHERE kota = &quot;Bandung&quot;</b>.</p>' +
           "</div>" +
         "</div>"
+    },
+    {
+      id: "intro-d",
+      layout: "intro",
+      accent: "green",
+      kode: "D",
+      title: "Apa itu Relasi?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Relasi",
+        def: "Relasi adalah hubungan bermakna antar entitas; kardinalitasnya (1:1, 1:N, N:M) menentukan di mana foreign key diletakkan.",
+        poin: [
+          "<b>Relasi bukan tabel baru</b> — kecuali N:M, yang butuh tabel jembatan.",
+          "<b>FK menunjuk PK.</b> Foreign key hanya sah jika primary key tujuan sudah ada.",
+          "<b>Karena itu urutan penting.</b> Tabel tujuan dulu, baru FK-nya.",
+        ],
+        nyata: ["Mahasiswa mengambil MK", "Satu mahasiswa, banyak mata kuliah"],
+        db: ["Tabel jembatan", "mengambil(nim FK, kode_mk FK)"],
+      }),
     },
     {
       id: "d-relasi",
@@ -458,6 +568,26 @@
         '<p class="keyline" data-step="3">Aturan cepat: FK selalu di sisi banyak. N:M selalu butuh tabel baru. Atribut relasi ikut tabel jembatan.</p>'
     },
     {
+      id: "intro-e",
+      layout: "intro",
+      accent: "green",
+      kode: "E",
+      title: "Apa itu Weak Entity?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Weak Entity",
+        def: "Weak entity adalah entitas yang tidak punya atribut kunci unik sendiri, sehingga identitasnya berasal dari entitas pemilik.",
+        poin: [
+          "<b>Contoh: Nilai.</b> Tanpa pemiliknya, satu baris nilai tidak bisa dibedakan.",
+          "<b>PK gabungan.</b> Kunci pemilik + kunci parsial jadi primary key bersama.",
+          "<b>Garis ganda di ERD.</b> Persegi ganda = weak entity, elips putus-putus = kunci parsial.",
+        ],
+        nyata: ["Nilai ujian", "Budi dapat 85 di Basis Data"],
+        db: ["PK gabungan", "nilai(nim, kode_mk, skor)"],
+      }),
+    },
+    {
       id: "e-weak",
       layout: "split",
       accent: "blue",
@@ -485,6 +615,26 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">PK-nya gabungan <b>(nim, kode_mk)</b>. Tanpa dua kunci itu, satu baris nilai tidak bisa dibedakan dari yang lain.</p>'
+    },
+    {
+      id: "intro-f",
+      layout: "intro",
+      accent: "pink",
+      kode: "F",
+      title: "Apa itu Multivalue?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Multivalue",
+        def: "Atribut multivalue adalah atribut yang dalam satu entitas bisa punya banyak nilai, sehingga tidak boleh disimpan di satu kolom.",
+        poin: [
+          "<b>Contoh: nomor telepon.</b> Satu mahasiswa bisa punya lebih dari satu nomor.",
+          "<b>Melanggar 1NF.</b> Satu sel berisi daftar nilai = data tidak atomik.",
+          "<b>Pindah ke tabel sendiri.</b> Tabel telepon(nim, nomor), satu baris per nomor.",
+        ],
+        nyata: ["Dua nomor HP", "0812… dan 0813… di satu orang"],
+        db: ["Tabel telepon", "telepon(nim FK, nomor)"],
+      }),
     },
     {
       id: "f-multivalue",
@@ -531,6 +681,27 @@
           "</div>" +
         "</div>" +
         '<p class="keyline" data-step="3">Atribut multivalue tidak muat di satu kolom. Ia pindah ke tabel sendiri dengan FK balik ke pemiliknya.</p>'
+    },
+    {
+      id: "intro-g",
+      layout: "intro",
+      accent: "green",
+      kode: "G",
+      title: "Kenapa Urutannya Penting?",
+      lead: "",
+      steps: 3,
+      body: intro({
+        topik: "Urutannya Penting",
+        tanya: "Kenapa",
+        def: "Lima langkah mapping berurutan karena foreign key baru bisa ditentukan setelah tabel tujuan dan primary key-nya ada.",
+        poin: [
+          "<b>Entitas dulu.</b> Tabel dan primary key dibentuk sebelum apa pun menunjuk ke sana.",
+          "<b>Lalu atribut, relasi, N:M.</b> Tiap langkah butuh hasil langkah sebelumnya.",
+          "<b>Terakhir cek.</b> Validasi atomic, PK, dan FK sebelum dipakai.",
+        ],
+        nyata: ["Urutan kerja", "Mahasiswa dulu, baru nilai menunjuk ke sana"],
+        db: ["Skema final", "mahasiswa · mata_kuliah · mengambil"],
+      }),
     },
     {
       id: "g-langkah",
