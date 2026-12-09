@@ -187,17 +187,17 @@
     );
   }
 
-  /* Peta: kartu poin di kiri, QR (akses materi) + gambar 7 poin di kanan. */
-  var mapSide =
-    '<aside class="map-side">' +
-      '<figure class="map-shot" data-step="0">' +
-        '<img src="7point.png" alt="Ilustrasi tujuh poin mapping ERD" width="1080" height="1080" loading="eager" decoding="async">' +
-      "</figure>" +
-      '<figure class="map-qr" data-step="0">' +
-        '<img src="qrcode.png" alt="QR code menuju materi lengkap mapping ERD di GitHub" width="450" height="450" loading="eager" decoding="async">' +
-        '<figcaption><b>Materi lengkap</b>Scan: ikinecro.github.io/materi-mapping-erd</figcaption>' +
-      "</figure>" +
-    "</aside>";
+  /* Slide gambar tunggal: QR materi (sebelum intro) dan ilustrasi 7 poin. */
+  function picSlide(src, alt, w, h, note) {
+    return (
+      '<div class="pic">' +
+        "<figure>" +
+          "<img src=" + JSON.stringify(src) + ' alt="' + alt + '" width="' + w + '" height="' + h + '" loading="eager" decoding="async">' +
+        "</figure>" +
+        (note ? '<p class="pic-note">' + note + "</p>" : "") +
+      "</div>"
+    );
+  }
   window.SLIDES = [
     {
       id: "cover",
@@ -231,11 +231,32 @@
       title: "Tujuh Poin",
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
-      body:
-        '<div class="map-wrap">' +
-          '<div class="map-grid">' + mapCards + "</div>" +
-          mapSide +
-        "</div>"
+      body: '<div class="map-grid">' + mapCards + "</div>"
+    },
+    {
+      id: "peta-gambar",
+      layout: "picture",
+      accent: "blue",
+      kode: "PETA",
+      title: "Tujuh Poin, Satu Aturan",
+      lead: "",
+      steps: 0,
+      body: picSlide("7point.png", "Ilustrasi tujuh poin mapping ERD", 1080, 1080, "")
+    },
+    {
+      id: "qr",
+      layout: "picture",
+      accent: "pink",
+      kode: "SCAN",
+      title: "Materi Lengkap",
+      lead: "",
+      steps: 0,
+      body: picSlide(
+        "qrcode.png",
+        "QR code menuju materi lengkap mapping ERD di GitHub",
+        450, 450,
+        "<b>Scan untuk materi lengkap</b>ikinecro.github.io/materi-mapping-erd"
+      )
     },
     {
       id: "intro-a",

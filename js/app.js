@@ -56,7 +56,6 @@
     btnFontDown.setAttribute("aria-label", "Perkecil ukuran teks (sekarang " + Math.round(Number(FS[i]) * 100) + "%)");
     if (persist) storeSet("ppt.fs", String(i));
     DECK.fs = i;
-    fitSide();
     hideTip();
   }
 
@@ -139,32 +138,6 @@
     return n - 1;
   }
 
-  /* Peta: dua keadaan, cukup ditandai kelas (ukuran di CSS, px kanvas):
-     - poin dibahas: kartu A-G di kotak kiri 46%; modal kanan 50/50
-       (ilustrasi 7 poin di atas, QR thumbnail di bawah).
-     - slide terakhir (step terakhir): kartu pindah ke kanan bawah, QR jadi
-       kartu besar 35% kanvas, ilustrasi 7 poin jadi strip di bawah QR.
-     Tidak ada transisi ukuran gambar: QR membesar saat masih tersembunyi. */
-  function fitSide() {
-    var side = slideEl.querySelector(".map-side");
-    if (!side) return;
-    var box = side.parentElement.querySelector(".map-grid");
-    var qr = side.querySelector(".map-qr");
-    var big = DECK.step >= slides[DECK.index].steps;
-    side.classList.toggle("is-big", big);
-    qr.classList.toggle("is-big", big);
-    box.classList.toggle("is-compact", big);
-    if (!big) {
-      /* QR thumbnail dikecilkan supaya ilustrasi 7 poin tetap dominan;
-         batas 320px = ~17% kanvas, masih terbaca. */
-      var H = side.clientHeight;
-      var px = Math.min(320, Math.round(H * 0.4));
-      side.style.setProperty("--qr", px + "px");
-    } else {
-      side.style.removeProperty("--qr");
-    }
-  }
-
   function applyStep() {
     var nodes = slideEl.querySelectorAll("[data-step]");
     for (var i = 0; i < nodes.length; i++) {
@@ -175,7 +148,6 @@
     for (var d = 0; d < dots.length; d++) {
       dots[d].classList.toggle("is-on", d === DECK.step);
     }
-    fitSide();
   }
 
   var booted = false;
@@ -270,7 +242,6 @@
 
   window.addEventListener("resize", function () {
     fit();
-    fitSide();
     if (DECK.tipHost) positionTip(DECK.tipHost);
   });
   window.addEventListener("hashchange", function () {

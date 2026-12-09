@@ -139,67 +139,13 @@ async function assertSlideFits(page) {
 }
 
 /* Gambar harus benar-benar termuat, tetap di dalam stage, dan (paling penting)
-   tidak menutupi teks / kartu di sekitarnya.
-
-   Target ukuran (px stage; mode 35% ada saat poin selesai):
-   - apaitu.png: 35% kanvas (672px) di slide intro-a.
-   - qrcode.png: 35% saat kartu besar di step akhir peta; thumbnail
-     (~27%) selama poin dibahas.
-   - 7point.png: 27% (512px) di step awal, 35% di step akhir. */
+   tidak menutupi teks / kartu di sekitarnya. Tiap gambar punya slide sendiri.
+   Slide gambar tunggal wajib persegi 1:1 (dulu 7point ditarik memanjang). */
 const PICTURES = [
   { id: "intro-a", img: ".intro-shot img", src: "apaitu.png", min: 0.34 },
-  { id: "map", img: ".map-qr img", src: "qrcode.png", min: 0.26 },
-  { id: "map", img: ".map-shot img", src: "7point.png", min: 0.35 },
+  { id: "peta-gambar", img: ".pic figure img", src: "7point.png", min: 0.3, square: true },
+  { id: "qr", img: ".pic figure img", src: "qrcode.png", min: 0.3, square: true },
 ];
-
-/* Di step tengah peta, 7point + QR thumbnail terlihat; setelah semua poin,
-   QR jadi kartu besar dan tak ada gambar yang menembus footer. */
-async function checkMapPictures(page) {
-  const steps = await stepsOf(page, "map");
-  for (const step of [1, steps]) {
-    await page.goto(url + "#/" + (await goId(page, "map")) + "#fs");
-    await page.evaluate(() => DECK.setFont(0, false));
-    for (let s = 0; s < step; s++) await press(page, "ArrowRight");
-    await page.waitForTimeout(150);
-    assert.equal(await page.evaluate(() => DECK.step), step, `peta: sampai step ${step}`);
-    const r = await page.evaluate(() => {
-      const stage = document.getElementById("stage").getBoundingClientRect();
-      const bar = document.querySelector(".bar").getBoundingClientRect();
-      const dim = (sel) => {
-        const el = document.querySelector(sel);
-        const q = el.getBoundingClientRect();
-        return {
-          w: q.width / stage.width,
-          h: q.height / stage.height,
-          fits: q.top >= stage.top - 0.5 && q.bottom <= bar.top + 0.5 &&
-            q.left >= stage.left - 0.5 && q.right <= stage.right + 0.5,
-        };
-      };
-      return { shot: dim(".map-shot img"), qr: dim(".map-qr img") };
-    });
-    const tag = `peta step ${step}`;
-    assert.ok(r.shot.fits, `${tag}: 7point di dalam stage, di atas footer`);
-    assert.ok(r.qr.fits, `${tag}: QR di dalam stage, di atas footer`);
-    /* 7point memang gambar utama (besar); QR thumbnail cukup terbaca.
-       Di step tengah ia wajib besar DUA ARAH (lebar & tinggi), supaya
-       mengecilkan kolom gambar (mis. flex 0 0 150px) tidak lolos. */
-    const last = step === steps;
-    assert.ok(last ? r.shot.h <= 0.25 : (r.shot.w >= 0.35 && r.shot.h >= 0.25),
-      `${tag}: 7point ${(r.shot.w * 100).toFixed(1)}% x ${(r.shot.h * 100).toFixed(1)}%`);
-    assert.ok(last ? r.qr.w >= 0.33 : r.qr.w >= 0.09,
-      `${tag}: QR ${(r.qr.w * 100).toFixed(1)}% lebar`);
-  }
-  /* step akhir: QR berubah jadi kartu besar (lebih besar daripada thumbnail) */
-  await page.goto(url + "#/" + (await goId(page, "map")) + "#fs");
-  await press(page, "ArrowRight");
-  await page.waitForTimeout(120);
-  const thumb = await page.evaluate(() => document.querySelector(".map-qr img").getBoundingClientRect().width);
-  for (let s = 1; s < steps; s++) await press(page, "ArrowRight");
-  await page.waitForTimeout(150);
-  assert.equal(await page.evaluate(() => DECK.step), steps, "peta: sampai step akhir");
-  const big = await page.evaluate(() => document.querySelector(".map-qr img").getBoundingClientRect().width);
-  assert.ok(big > thumb * 1.2, `QR membesar saat semua poin selesai (${Math.round(thumb)} -> ${Math.round(big)}px)`);
-}
 
 async function checkPictures(page) {
   for (const pic of PICTURES) {
@@ -246,6 +192,18 @@ async function checkPictures(page) {
           step: DECK.step,
           want,
           pct,
+          px: [box.width, box.height],
+          box: (() => {
+            const fig = document.querySelector(imgSel.replace(/ img$/, ""));
+            if (!fig) return { square: true, fits: true };
+            const f = fig.getBoundingClientRect();
+            const area = fig.parentElement.getBoundingClientRect();
+            return {
+              w: Math.round(f.width), h: Math.round(f.height),
+              square: Math.abs(f.width - f.height) <= 1.5,
+              fits: f.height <= area.height + 1.5,
+            };
+          })(),
           inStage: box.left >= stage.left - 0.5 && box.right <= stage.right + 0.5 && box.top >= stage.top - 0.5 && box.bottom <= bar.top + 0.5,
           hits: hits.slice(0, 4),
         };
@@ -256,11 +214,13 @@ async function checkPictures(page) {
       assert.equal(r.inStage, true, `${tag}: gambar di dalam stage, di atas footer`);
       assert.deepEqual(r.hits, [], `${tag}: gambar tidak menutupi teks lain`);
       assert.ok(r.pct[0] >= pic.min, `${tag}: lebar ${(r.pct[0] * 100).toFixed(1)}% kanvas (min ${pic.min * 100}%)`);
-      /* besar: ilustrasi peta boleh lebar, asal tidak meluber (dicek inStage).
-         7point di step akhir sengaja jadi strip pendek; yang minimum hanya
-         gambar lain / step tengah. */
-      const strip = pic.src === "7point.png" && r.step === r.want;
-      if (!strip) assert.ok(r.pct[1] >= 0.2, `${tag}: tinggi ${(r.pct[1] * 100).toFixed(1)}% kanvas`);
+      assert.ok(r.pct[1] >= 0.2, `${tag}: tinggi ${(r.pct[1] * 100).toFixed(1)}% kanvas`);
+      if (pic.square) {
+        /* kotak pembungkus wajib persegi dan tak lebih tinggi dari area isi
+           (dulu 7point ditarik memanjang mengikuti kolom). */
+        assert.ok(r.box.square, `${tag}: kotak gambar persegi 1:1 (${r.box.w}x${r.box.h})`);
+        assert.ok(r.box.fits, `${tag}: kotak gambar tidak lebih tinggi dari area isi`);
+      }
     }
   }
 }
@@ -280,6 +240,11 @@ async function checkCoverMap(page) {
   for (const card of await page.locator(".map-card").all()) {
     assert.equal(await card.locator(".map-sub").count(), 1);
     assert.equal(await card.locator(".map-schema").count(), 1);
+  }
+  /* kartu peta tetap lengkap: judul dan skema tidak disembunyikan */
+  for (const card of await page.locator(".map-card").all()) {
+    assert.equal(await card.locator("h2").count(), 1, "kartu punya judul");
+    assert.notEqual(await card.locator("h2").evaluate((el) => getComputedStyle(el).display), "none");
   }
   assert.equal(await stepsOf(page, "map"), 7, "peta: 7 poin");
   assert.equal(await page.locator(".step-dot").count(), 7, "titik step sesuai jumlah");
@@ -782,8 +747,8 @@ const INTRO_SLIDES = [
   ["intro-f", "Multivalue"],
   ["intro-g", "Urutannya Penting"],
 ];
-const INTRO_TOTAL = 22;
-const ORDER = ["cover","map","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
+const INTRO_TOTAL = 24;
+const ORDER = ["cover","map","peta-gambar","qr","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
 
 async function checkIntro(page) {
   const expected = {
@@ -845,7 +810,6 @@ try {
       await checkReviewFixes(page);
       await checkFontScale(page);
       await checkPictures(page);
-      await checkMapPictures(page);
       await checkTouchOpen(page, browser);
       await checkTip(page);
       await checkTipContent(page);
