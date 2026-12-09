@@ -161,7 +161,7 @@
      Gambar = 35% lebar kanvas (1920*0.35 = 672px). */
   function introShot(src, alt) {
     return (
-      '<figure class="intro-shot" data-step="2">' +
+      '<figure class="intro-shot" data-step="3">' +
         "<img src=" + JSON.stringify(src) + ' alt="' + alt + '" width="622" height="616" loading="eager" decoding="async">' +
       "</figure>"
     );
@@ -224,6 +224,16 @@
         "</section>"
     },
     {
+      id: "peta-gambar",
+      layout: "picture",
+      accent: "blue",
+      kode: "PETA",
+      title: "Tujuh Poin",
+      lead: "",
+      steps: 0,
+      body: picSlide("7point.png", "Ilustrasi tujuh poin mapping ERD", 1080, 1080, "")
+    },
+    {
       id: "map",
       layout: "map",
       accent: "yellow",
@@ -232,16 +242,6 @@
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
       body: '<div class="map-grid">' + mapCards + "</div>"
-    },
-    {
-      id: "peta-gambar",
-      layout: "picture",
-      accent: "blue",
-      kode: "PETA",
-      title: "Tujuh Poin, Satu Aturan",
-      lead: "",
-      steps: 0,
-      body: picSlide("7point.png", "Ilustrasi tujuh poin mapping ERD", 1080, 1080, "")
     },
     {
       id: "qr",
