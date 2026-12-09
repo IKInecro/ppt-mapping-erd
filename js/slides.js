@@ -161,7 +161,7 @@
      Gambar = 35% lebar kanvas (1920*0.35 = 672px). */
   function introShot(src, alt) {
     return (
-      '<figure class="intro-shot" data-step="3">' +
+      '<figure class="intro-shot" data-step="1">' +
         "<img src=" + JSON.stringify(src) + ' alt="' + alt + '" width="622" height="616" loading="eager" decoding="async">' +
       "</figure>"
     );
