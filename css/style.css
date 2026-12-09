@@ -296,22 +296,190 @@ body {
 }
 
 /* -------------------------------------------------------------- peta poin */
+/* Layout peta (1920 x 1080 stage, area isi 1808 x 672 + footer di 1025):
+   - Kotak kiri ~46%: 7 kartu A-G, 2 kolom x 4 baris (G selebar 2 kolom).
+     Kartu ringkas (kode + subtitle); judul dan skema ada di slide poinnya.
+   - Modal kanan: QR + ilustrasi 7 poin bertumpuk secara flex; ukuran QR
+     thumbnail diset fitSide (--qr), ilustrasi mengisi sisa tinggi.
+   - Di slide terakhir kartu A-G turun ke kanan bawah dan sisa kiri jadi
+     ruang QR besar (35% kanvas); gambar 7 poin jadi strip di bawah QR. */
 #slide[data-layout="map"] {
   display: flex;
   flex-direction: column;
 }
 
-#slide[data-layout="map"] .map-grid {
+#slide[data-layout="map"] .map-wrap {
+  margin-top: calc(1080px * 0.045); /* sejajar kartu step 1 */
   flex: 1;
   min-height: 0;
-  grid-template-rows: 1fr 1fr auto;
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  gap: 32px;
 }
 
-.map-grid {
+#slide[data-layout="map"] .map-grid {
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  grid-template-areas:
+    "a b"
+    "c d"
+    "e f"
+    "g g";
+  transition: width 0.28s var(--ease), margin 0.28s var(--ease);
 }
+
+#slide[data-layout="map"] .map-card.is-a { grid-area: a; }
+#slide[data-layout="map"] .map-card.is-b { grid-area: b; }
+#slide[data-layout="map"] .map-card.is-c { grid-area: c; }
+#slide[data-layout="map"] .map-card.is-d { grid-area: d; }
+#slide[data-layout="map"] .map-card.is-e { grid-area: e; }
+#slide[data-layout="map"] .map-card.is-f { grid-area: f; }
+#slide[data-layout="map"] .map-card.is-g {
+  grid-area: g;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+/* versi ringkas di peta */
+#slide[data-layout="map"] .map-card {
+  padding: 14px 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#slide[data-layout="map"] .map-card h2,
+#slide[data-layout="map"] .map-schema {
+  display: none;
+}
+
+#slide[data-layout="map"] .map-card .map-kode {
+  width: 34px;
+  height: 34px;
+  font-size: calc(17px * var(--fs));
+}
+
+#slide[data-layout="map"] .map-card .map-sub {
+  margin: 6px 0 0;
+  font-size: calc(13px * var(--fs));
+  line-height: 1.2;
+}
+
+#slide[data-layout="map"] .map-card.is-g .map-sub {
+  margin: 0;
+}
+
+/* slide terakhir: kartu turun ke kanan bawah */
+#slide[data-layout="map"] .map-grid.is-compact {
+  width: 46%;
+  margin-left: auto;
+  align-self: end;
+  transition: width 0.28s var(--ease), margin 0.28s var(--ease);
+}
+
+/* kolom kanan: modal gambar. --qr (tinggi QR thumbnail) diset fitSide. */
+#slide[data-layout="map"] .map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* urutan thumbnail: 7 poin di atas, QR di bawah; mode besar dibalik */
+#slide[data-layout="map"] .map-side figure {
+  margin: 0;
+  min-height: 0;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* thumbnail: 7 poin (sisa, tinggi) di atas, QR (--qr) menempel dasar */
+#slide[data-layout="map"] .map-side .map-shot {
+  order: 1;
+  flex: 1 1 0;
+  align-self: center;
+  width: 100%;
+}
+
+#slide[data-layout="map"] .map-side .map-qr {
+  order: 2;
+  flex: none;
+  align-self: center;
+  width: var(--qr);
+  height: var(--qr); /* thumbnail persegi; gambar tak mungkin terpotong */
+}
+
+/* slide terakhir: QR besar (35%) di atas, 7 poin strip (sisa) di bawah */
+#slide[data-layout="map"] .map-side.is-big .map-qr {
+  order: 3;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+#slide[data-layout="map"] .map-side.is-big .map-shot {
+  order: 4;
+  flex: 1 1 0;
+  align-self: center;
+  width: 100%;
+  height: 100%;
+}
+
+#slide[data-layout="map"] .map-side figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--white);
+}
+
+#slide[data-layout="map"] .map-qr figcaption {
+  display: none;
+}
+
+/* kartu QR besar: gambar persegi TEPAT 35% kanvas (QR tak terkena skala --fs) */
+#slide[data-layout="map"] .map-qr.is-big {
+  display: block;
+  align-self: flex-start;
+  width: calc(1920px * 0.35);
+  height: auto; /* tinggi = gambar + caption, bukan full kolom */
+  padding-top: 0;
+}
+
+#slide[data-layout="map"] .map-qr.is-big img {
+  flex: none;
+  width: calc(1920px * 0.35);
+  height: calc(1080px * 0.35);
+  object-fit: contain;
+}
+
+#slide[data-layout="map"] .map-qr.is-big figcaption {
+  display: block;
+  margin-top: 8px;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+#slide[data-layout="map"] .map-qr.is-big figcaption b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* URL QR tak perlu membesar bersama teks presentasi (muat s.d. 150%) */
 
 .map-card {
   position: relative;
@@ -1958,6 +2126,74 @@ body {
   gap: min(26px, calc(26px / var(--fs)));
   justify-content: center;
   min-height: 0;
+}
+
+/* Intro A membawa gambar di kanan: teks di kiri, gambar 672px (35% kanvas). */
+/* Baris: gambar di kanan selebar 672px (35% kanvas); tinggi baris = tinggi
+   teks (gambar bisa lebih pendek, tidak pernah lebih tinggi dari teksnya
+   sendiri karena rasionya 1:1 dan lebar dibatasi sisa tinggi). */
+.intro.intro-wide {
+  flex-direction: row;
+  align-items: center;
+  gap: 40px;
+  min-height: 0;
+}
+
+/* Gambar + teks berdampingan: kolom teks lebih sempit (sisa setelah 672px),
+   jadi tipografi di sini satu tingkat lebih kecil supaya s.d. 150% tetap muat
+   tanpa menggulir atau menembus footer. */
+.intro.intro-wide .intro-main {
+  gap: min(22px, calc(22px / var(--fs)));
+}
+
+.intro.intro-wide .intro-q b {
+  font-size: calc(48px * var(--fs));
+}
+
+.intro.intro-wide .intro-def {
+  font-size: calc(28px * var(--fs));
+  line-height: 1.25;
+}
+
+.intro.intro-wide .intro-card strong {
+  font-size: calc(22px * var(--fs));
+}
+
+.intro.intro-wide .intro-card p {
+  font-size: calc(15px * var(--fs));
+}
+
+.intro-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  gap: min(26px, calc(26px / var(--fs)));
+}
+
+.intro-shot {
+  flex: none;
+  width: 672px;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  overflow: hidden;
+  border: var(--line);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.intro-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.intro-wide .intro-def {
+  max-width: none;
 }
 
 .intro-q {

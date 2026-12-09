@@ -4,11 +4,11 @@
 
   var MAP = [
     { kode: "A", accent: "yellow", judul: "Konsep Dasar", sub: "ERD → tabel", skema: "mahasiswa(nim PK)" },
-    { kode: "B", accent: "blue", judul: "Entitas", sub: "1 entitas = 1 tabel", skema: "mahasiswa(nim PK)" },
-    { kode: "C", accent: "pink", judul: "Atribut", sub: "4 jenis, 4 perlakuan", skema: "alamat → 3 kolom" },
-    { kode: "D", accent: "yellow", judul: "Relasi", sub: "FK di sisi yang benar", skema: "1:N → fk di N" },
+    { kode: "B", accent: "blue", judul: "Konversi Entitas", sub: "1 entitas = 1 tabel", skema: "mahasiswa(nim PK)" },
+    { kode: "C", accent: "pink", judul: "Konversi Atribut", sub: "4 jenis, 4 perlakuan", skema: "alamat → 3 kolom" },
+    { kode: "D", accent: "yellow", judul: "Konversi Relasi", sub: "FK di sisi yang benar", skema: "1:N → fk di N" },
     { kode: "E", accent: "blue", judul: "Weak Entity", sub: "PK gabungan", skema: "PK(nim, kode_mk)" },
-    { kode: "F", accent: "orange", judul: "Multivalue", sub: "Pisahkan tabel", skema: "telepon(nim, nomor)" },
+    { kode: "F", accent: "orange", judul: "Penanganan Multivalue", sub: "Pisahkan tabel", skema: "telepon(nim, nomor)" },
     { kode: "G", accent: "green", judul: "Sintesis", sub: "Urutan kerja", skema: "5 langkah berurutan" }
   ];
 
@@ -157,9 +157,21 @@
     "mengambil  (nim FK, kode_mk FK, PK(nim, kode_mk))";
 
   /* Arketipe slide pembuka tiap poin: pertanyaan -> definisi + poin -> contoh. */
+  /* Gambar pendukung di kanan slide intro (mis. "apaitu.png").
+     Gambar = 35% lebar kanvas (1920*0.35 = 672px). */
+  function introShot(src, alt) {
+    return (
+      '<figure class="intro-shot" data-step="2">' +
+        "<img src=" + JSON.stringify(src) + ' alt="' + alt + '" width="622" height="616" loading="eager" decoding="async">' +
+      "</figure>"
+    );
+  }
+
+  /* Konten teks intro: pertanyaan -> definisi + poin -> contoh. */
   function intro(o) {
     return (
-      '<div class="intro">' +
+      '<div class="intro' + (o.gambar ? " intro-wide" : "") + '">' +
+        (o.gambar ? '<div class="intro-main">' : "") +
         '<p class="intro-q" data-step="1">' + (o.tanya || "Apa itu") + " <b>" + o.topik + "</b>?</p>" +
         '<p class="intro-def" data-step="2">' + o.def + "</p>" +
         '<ul class="intro-points" data-step="2">' +
@@ -170,10 +182,22 @@
           '<div class="intro-arrow" aria-hidden="true">→</div>' +
           '<div class="intro-card"><span>di database</span><strong>' + o.db[0] + "</strong><p>" + o.db[1] + "</p></div>" +
         "</div>" +
+        (o.gambar ? "</div>" + o.gambar : "") +
       "</div>"
     );
   }
 
+  /* Peta: kartu poin di kiri, QR (akses materi) + gambar 7 poin di kanan. */
+  var mapSide =
+    '<aside class="map-side">' +
+      '<figure class="map-shot" data-step="0">' +
+        '<img src="7point.png" alt="Ilustrasi tujuh poin mapping ERD" width="1080" height="1080" loading="eager" decoding="async">' +
+      "</figure>" +
+      '<figure class="map-qr" data-step="0">' +
+        '<img src="qrcode.png" alt="QR code menuju materi lengkap mapping ERD di GitHub" width="450" height="450" loading="eager" decoding="async">' +
+        '<figcaption><b>Materi lengkap</b>Scan: ikinecro.github.io/materi-mapping-erd</figcaption>' +
+      "</figure>" +
+    "</aside>";
   window.SLIDES = [
     {
       id: "cover",
@@ -207,7 +231,11 @@
       title: "Tujuh Poin",
       lead: "Satu aturan per poin. Urutannya penting.",
       steps: 7,
-      body: '<div class="map-grid">' + mapCards + "</div>"
+      body:
+        '<div class="map-wrap">' +
+          '<div class="map-grid">' + mapCards + "</div>" +
+          mapSide +
+        "</div>"
     },
     {
       id: "intro-a",
@@ -227,6 +255,7 @@
         ],
         nyata: ["Daftar nilai di papan", "Dosen mencatat siapa mengambil apa"],
         db: ["Tabel relasional", "mahasiswa · mata_kuliah · mengambil"],
+        gambar: introShot("apaitu.png", "Diagram apa itu mapping ERD: dari ERD ke tabel relasional"),
       }),
     },
     {
@@ -293,10 +322,12 @@
       layout: "intro",
       accent: "blue",
       kode: "B",
-      title: "Apa itu Entitas?",
+      title: "Konversi Entitas: Apa itu Entitas?",
       lead: "",
       steps: 3,
       body: intro({
+        /* Langkahnya "konversi", tapi slide tetap menjawab "apa itu X". */
+        tanya: "Konversi Entitas:",
         topik: "Entitas",
         def: "Entitas adalah objek atau hal nyata yang datanya disimpan; tiap entitas kuat jadi satu tabel.",
         poin: [
@@ -313,7 +344,7 @@
       layout: "split",
       accent: "blue",
       kode: "B",
-      title: "Entitas",
+      title: "Konversi Entitas",
       lead: "1 entitas = 1 tabel",
       steps: 3,
       body:
@@ -387,10 +418,11 @@
       layout: "intro",
       accent: "pink",
       kode: "C",
-      title: "Apa itu Atribut?",
+      title: "Konversi Atribut: Apa itu Atribut?",
       lead: "",
       steps: 3,
       body: intro({
+        tanya: "Konversi Atribut:",
         topik: "Atribut",
         def: "Atribut adalah sifat atau data yang dimiliki entitas; jenisnya menentukan jadi berapa kolom.",
         poin: [
@@ -407,7 +439,7 @@
       layout: "grid4",
       accent: "pink",
       kode: "C",
-      title: "Atribut",
+      title: "Konversi Atribut",
       lead: "4 jenis, 4 perlakuan",
       steps: 3,
       body:
@@ -482,10 +514,11 @@
       layout: "intro",
       accent: "green",
       kode: "D",
-      title: "Apa itu Relasi?",
+      title: "Konversi Relasi: Apa itu Relasi?",
       lead: "",
       steps: 3,
       body: intro({
+        tanya: "Konversi Relasi:",
         topik: "Relasi",
         def: "Relasi adalah hubungan bermakna antar entitas; kardinalitasnya (1:1, 1:N, N:M) menentukan di mana foreign key diletakkan.",
         poin: [
@@ -502,7 +535,7 @@
       layout: "split",
       accent: "yellow",
       kode: "D",
-      title: "Relasi",
+      title: "Konversi Relasi",
       lead: "FK di sisi yang benar",
       steps: 3,
       body:
@@ -621,10 +654,11 @@
       layout: "intro",
       accent: "pink",
       kode: "F",
-      title: "Apa itu Multivalue?",
+      title: "Penanganan Multivalue: Apa itu Multivalue?",
       lead: "",
       steps: 3,
       body: intro({
+        tanya: "Penanganan Multivalue:",
         topik: "Multivalue",
         def: "Atribut multivalue adalah atribut yang dalam satu entitas bisa punya banyak nilai, sehingga tidak boleh disimpan di satu kolom.",
         poin: [
@@ -641,7 +675,7 @@
       layout: "demo",
       accent: "orange",
       kode: "F",
-      title: "Multivalue",
+      title: "Penanganan Multivalue",
       lead: "Satu sel, dua nilai? Pisahkan tabelnya.",
       steps: 3,
       body:

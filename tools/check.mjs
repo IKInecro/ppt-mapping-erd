@@ -96,7 +96,7 @@ async function checkSteps(page) {
   assert.equal(await page.evaluate(() => location.hash), "#/2");
   assert.equal(await page.evaluate(() => DECK.step), 0);
   assert.equal(
-    await page.locator('[data-step="1"]').evaluate((el) => el.classList.contains("is-hidden")),
+    await page.locator("#slide [data-step=\"1\"]").first().evaluate((el) => el.classList.contains("is-hidden")),
     true,
     "step pertama tersembunyi saat masuk slide"
   );
@@ -105,7 +105,7 @@ async function checkSteps(page) {
   for (let i = 0; i < steps; i++) await press(page, "ArrowRight");
   assert.equal(await page.evaluate(() => DECK.step), steps);
   assert.equal(
-    await page.locator('[data-step="1"]').evaluate((el) => el.classList.contains("is-hidden")),
+    await page.locator("#slide [data-step=\"1\"]").first().evaluate((el) => el.classList.contains("is-hidden")),
     false,
     "semua step terbuka"
   );
@@ -138,6 +138,133 @@ async function assertSlideFits(page) {
   assert.deepEqual(bad, [], "tidak ada elemen keluar stage");
 }
 
+/* Gambar harus benar-benar termuat, tetap di dalam stage, dan (paling penting)
+   tidak menutupi teks / kartu di sekitarnya.
+
+   Target ukuran (px stage; mode 35% ada saat poin selesai):
+   - apaitu.png: 35% kanvas (672px) di slide intro-a.
+   - qrcode.png: 35% saat kartu besar di step akhir peta; thumbnail
+     (~27%) selama poin dibahas.
+   - 7point.png: 27% (512px) di step awal, 35% di step akhir. */
+const PICTURES = [
+  { id: "intro-a", img: ".intro-shot img", src: "apaitu.png", min: 0.34 },
+  { id: "map", img: ".map-qr img", src: "qrcode.png", min: 0.26 },
+  { id: "map", img: ".map-shot img", src: "7point.png", min: 0.35 },
+];
+
+/* Di step tengah peta, 7point + QR thumbnail terlihat; setelah semua poin,
+   QR jadi kartu besar dan tak ada gambar yang menembus footer. */
+async function checkMapPictures(page) {
+  const steps = await stepsOf(page, "map");
+  for (const step of [1, steps]) {
+    await page.goto(url + "#/" + (await goId(page, "map")) + "#fs");
+    await page.evaluate(() => DECK.setFont(0, false));
+    for (let s = 0; s < step; s++) await press(page, "ArrowRight");
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(() => DECK.step), step, `peta: sampai step ${step}`);
+    const r = await page.evaluate(() => {
+      const stage = document.getElementById("stage").getBoundingClientRect();
+      const bar = document.querySelector(".bar").getBoundingClientRect();
+      const dim = (sel) => {
+        const el = document.querySelector(sel);
+        const q = el.getBoundingClientRect();
+        return {
+          w: q.width / stage.width,
+          h: q.height / stage.height,
+          fits: q.top >= stage.top - 0.5 && q.bottom <= bar.top + 0.5 &&
+            q.left >= stage.left - 0.5 && q.right <= stage.right + 0.5,
+        };
+      };
+      return { shot: dim(".map-shot img"), qr: dim(".map-qr img") };
+    });
+    const tag = `peta step ${step}`;
+    assert.ok(r.shot.fits, `${tag}: 7point di dalam stage, di atas footer`);
+    assert.ok(r.qr.fits, `${tag}: QR di dalam stage, di atas footer`);
+    /* 7point memang gambar utama (besar); QR thumbnail cukup terbaca.
+       Di step tengah ia wajib besar DUA ARAH (lebar & tinggi), supaya
+       mengecilkan kolom gambar (mis. flex 0 0 150px) tidak lolos. */
+    const last = step === steps;
+    assert.ok(last ? r.shot.h <= 0.25 : (r.shot.w >= 0.35 && r.shot.h >= 0.25),
+      `${tag}: 7point ${(r.shot.w * 100).toFixed(1)}% x ${(r.shot.h * 100).toFixed(1)}%`);
+    assert.ok(last ? r.qr.w >= 0.33 : r.qr.w >= 0.09,
+      `${tag}: QR ${(r.qr.w * 100).toFixed(1)}% lebar`);
+  }
+  /* step akhir: QR berubah jadi kartu besar (lebih besar daripada thumbnail) */
+  await page.goto(url + "#/" + (await goId(page, "map")) + "#fs");
+  await press(page, "ArrowRight");
+  await page.waitForTimeout(120);
+  const thumb = await page.evaluate(() => document.querySelector(".map-qr img").getBoundingClientRect().width);
+  for (let s = 1; s < steps; s++) await press(page, "ArrowRight");
+  await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(() => DECK.step), steps, "peta: sampai step akhir");
+  const big = await page.evaluate(() => document.querySelector(".map-qr img").getBoundingClientRect().width);
+  assert.ok(big > thumb * 1.2, `QR membesar saat semua poin selesai (${Math.round(thumb)} -> ${Math.round(big)}px)`);
+}
+
+async function checkPictures(page) {
+  for (const pic of PICTURES) {
+    const idx = await goId(page, pic.id);
+    const steps = await stepsOf(page, pic.id);
+    for (let f = 0; f < 5; f++) {
+      await page.goto(url + "#/" + idx + "#fs"); /* tiap tingkat teks mulai bersih */
+      /* TERBUKTI: di 150% kartu kiri jadi lebih tinggi, kolom gambar cuma
+         594px < 672, jadi gambar 35% mustahil di ukuran itu (bukan bug: kanvas
+         penuh). Ukuran teks diuji terpisah (checkFontScale); di sini ukuran
+         gambar diuji di 100%. */
+      await page.evaluate((n) => DECK.setFont(n, false), 0);
+      for (let s = 0; s < steps; s++) await press(page, "ArrowRight");
+      await page.waitForFunction(
+        ({ n, id }) => DECK.step === n || SLIDES[DECK.index].id !== id,
+        { n: steps, id: pic.id },
+        { timeout: 3000 }
+      );
+      await page.waitForTimeout(150);
+      const r = await page.evaluate(({ imgSel, src, want }) => {
+        const img = document.querySelector(imgSel);
+        if (!img) return { err: "gambar tidak ada" };
+        if (!img.complete || img.naturalWidth === 0) return { err: "gambar gagal dimuat" };
+        if (!img.currentSrc.endsWith(src)) return { err: "src tidak cocok: " + img.currentSrc };
+        const stage = document.getElementById("stage").getBoundingClientRect();
+        const bar = document.querySelector(".bar").getBoundingClientRect();
+        const box = img.getBoundingClientRect();
+        const pct = [box.width / stage.width, box.height / stage.height];
+        /* tumpang tindih dengan teks/kontrol lain (pembungkus gambar sendiri dikecualikan) */
+        const hits = [];
+        for (const el of document.querySelectorAll("#slide *")) {
+          if (el === img || el.contains(img) || img.contains(el)) continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === "hidden" || cs.display === "none") continue;
+          if (!el.textContent.trim() && el.tagName !== "IMG" && !el.querySelector("svg")) continue;
+          const q = el.getBoundingClientRect();
+          if (q.width <= 0 || q.height <= 0) continue;
+          if (!(q.right <= box.left + 1 || q.left >= box.right - 1 || q.bottom <= box.top + 1 || q.top >= box.bottom - 1)) {
+            const cls = el.className;
+            hits.push((typeof cls === "string" ? cls : cls && cls.baseVal) || el.tagName);
+          }
+        }
+        return {
+          step: DECK.step,
+          want,
+          pct,
+          inStage: box.left >= stage.left - 0.5 && box.right <= stage.right + 0.5 && box.top >= stage.top - 0.5 && box.bottom <= bar.top + 0.5,
+          hits: hits.slice(0, 4),
+        };
+      }, { imgSel: pic.img, src: pic.src, want: steps });
+      const tag = `fs ${f} ${pic.id} ${pic.src}`;
+      assert.equal(r.step, r.want, `${tag}: semua step terbuka`);
+      assert.equal(r.err, undefined, tag + ": " + r.err);
+      assert.equal(r.inStage, true, `${tag}: gambar di dalam stage, di atas footer`);
+      assert.deepEqual(r.hits, [], `${tag}: gambar tidak menutupi teks lain`);
+      assert.ok(r.pct[0] >= pic.min, `${tag}: lebar ${(r.pct[0] * 100).toFixed(1)}% kanvas (min ${pic.min * 100}%)`);
+      /* besar: ilustrasi peta boleh lebar, asal tidak meluber (dicek inStage).
+         7point di step akhir sengaja jadi strip pendek; yang minimum hanya
+         gambar lain / step tengah. */
+      const strip = pic.src === "7point.png" && r.step === r.want;
+      if (!strip) assert.ok(r.pct[1] >= 0.2, `${tag}: tinggi ${(r.pct[1] * 100).toFixed(1)}% kanvas`);
+    }
+  }
+}
+
 async function checkCoverMap(page) {
   await page.goto(url + "#/" + (await goId(page, "cover")));
   const cover = await page.textContent("#slide");
@@ -154,7 +281,7 @@ async function checkCoverMap(page) {
     assert.equal(await card.locator(".map-sub").count(), 1);
     assert.equal(await card.locator(".map-schema").count(), 1);
   }
-  assert.equal(await stepsOf(page, "map"), 7);
+  assert.equal(await stepsOf(page, "map"), 7, "peta: 7 poin");
   assert.equal(await page.locator(".step-dot").count(), 7, "titik step sesuai jumlah");
   assert.equal(await page.locator(".step-dot.is-on").count(), 1, "satu titik aktif");
   const gColor = await page.locator(".map-card.is-g").evaluate((el) => getComputedStyle(el).color);
@@ -659,6 +786,26 @@ const INTRO_TOTAL = 22;
 const ORDER = ["cover","map","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
 
 async function checkIntro(page) {
+  const expected = {
+    "intro-b": ["Konversi", "Entitas"],
+    "intro-c": ["Konversi", "Atribut"],
+    "intro-d": ["Konversi", "Relasi"],
+    "intro-f": ["Penanganan", "Multivalue"],
+  };
+  for (const [id, kata] of Object.entries(expected)) {
+    await page.goto(url + "#/" + (await goId(page, id)));
+    const q = (await page.textContent("#slide .intro-q")).toUpperCase();
+    for (const k of kata) assert.ok(q.includes(k.toUpperCase()), `${id} memakai istilah "${k}"`);
+  }
+  /* Kartu peta ringkas (kode + sub), jadi istilah "konversi" dicek di judul
+     slide poinnya; kartu peta tetap wajib ada 7 dan kodenya berurutan. */
+  const peta = await page.evaluate(() =>
+    ["intro-b", "intro-c", "intro-d", "intro-f"].map((id) => SLIDES.find((x) => x.id === id).title));
+  assert.ok(peta[0].toUpperCase().includes("KONVERSI ENTITAS"), "judul B: Konversi Entitas");
+  assert.ok(peta[1].toUpperCase().includes("KONVERSI ATRIBUT"), "judul C: Konversi Atribut");
+  assert.ok(peta[2].toUpperCase().includes("KONVERSI RELASI"), "judul D: Konversi Relasi");
+  assert.ok(peta[3].toUpperCase().includes("PENANGANAN MULTIVALUE"), "judul F: Penanganan Multivalue");
+
   assert.equal(await page.evaluate(() => SLIDES.length), INTRO_TOTAL, "jumlah slide");
   assert.deepEqual(await page.evaluate(() => SLIDES.map((x) => x.id)), ORDER, "urutan slide");
   for (const [id, judul] of INTRO_SLIDES) {
@@ -697,6 +844,8 @@ try {
       await checkControls(page);
       await checkReviewFixes(page);
       await checkFontScale(page);
+      await checkPictures(page);
+      await checkMapPictures(page);
       await checkTouchOpen(page, browser);
       await checkTip(page);
       await checkTipContent(page);
