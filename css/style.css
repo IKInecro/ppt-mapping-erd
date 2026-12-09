@@ -316,6 +316,53 @@ body {
 }
 
 /* ------------------------------------------------------- gambar tunggal */
+/* Slide foto kelompok: frame neo-brutalis, gambar landscape di tengah. */
+.kelompok {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kelompok figure {
+  position: relative;
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 18px;
+  border: 6px solid var(--ink);
+  background: var(--accent);
+  box-shadow: 14px 14px 0 var(--ink);
+}
+
+.kelompok img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(1920px * 0.62);
+  max-height: calc(1080px * 0.52);
+  object-fit: contain;
+  border: 3px solid var(--ink);
+  background: var(--white);
+}
+
+/* label tempel di sudut frame */
+.kelompok figcaption {
+  position: absolute;
+  left: -14px;
+  bottom: -18px;
+  padding: 8px 18px;
+  border: var(--line);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-display);
+  font-size: calc(15px * var(--fs));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 /* Slide gambar penuh (QR materi, ilustrasi 7 poin): gambar persegi 1:1,
    sebesar area isi (dibatasi tinggi), di tengah. */
 .pic {

@@ -224,6 +224,22 @@
         "</section>"
     },
     {
+      id: "kelompok",
+      layout: "picture",
+      accent: "yellow",
+      kode: "KELOMPOK",
+      title: "mpruy",
+      lead: "",
+      steps: 0,
+      body:
+        '<div class="kelompok">' +
+          "<figure>" +
+            '<img src="kelompok.jpeg" alt="Foto kelompok mpruy" width="1696" height="599" loading="eager" decoding="async">' +
+            "<figcaption>Kelompok mpruy</figcaption>" +
+          "</figure>" +
+        "</div>"
+    },
+    {
       id: "peta-gambar",
       layout: "picture",
       accent: "blue",

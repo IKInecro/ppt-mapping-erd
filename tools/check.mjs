@@ -747,8 +747,8 @@ const INTRO_SLIDES = [
   ["intro-f", "Multivalue"],
   ["intro-g", "Urutannya Penting"],
 ];
-const INTRO_TOTAL = 24;
-const ORDER = ["cover","peta-gambar","map","qr","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
+const INTRO_TOTAL = 25;
+const ORDER = ["cover","kelompok","peta-gambar","map","qr","intro-a","a-konsep","a-demo","intro-b","b-entitas","b-kolom","intro-c","c-atribut","c-alamat","intro-d","d-relasi","d-fk","intro-e","e-weak","intro-f","f-multivalue","intro-g","g-langkah","g-skema","closing"];
 
 async function checkIntro(page) {
   const expected = {
